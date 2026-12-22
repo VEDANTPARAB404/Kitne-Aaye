@@ -106,7 +106,7 @@ npm install
 npm run dev
 ```
 
-Or simply open `index.html` directly in your browser — and deploy it anywhere as a static site!
+Or simply open `https://kitneaaye.netlify.app/` directly in your browser
 
 ---
 
