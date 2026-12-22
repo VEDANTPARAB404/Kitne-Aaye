@@ -978,7 +978,7 @@
       </section>
 
       <!-- HOW TO PLAY OVERLAY -->
-      <section class="overlay hidden" id="howToOverlay" role="dialog" aria-labelledby="howToHeading">
+      <section class="overlay hidden" id="howToOverlay" style="z-index: 60;" role="dialog" aria-labelledby="howToHeading">
         <div class="popup">
           <div class="popup-kicker">CONTROLS &amp; KEYS</div>
           <h2 class="popup-title" id="howToHeading" style="font-size: clamp(18px, 4.4vw, 24px);">HOW TO PLAY</h2>
@@ -1085,7 +1085,7 @@
       </section>
 
       <!-- STICKER ALBUM OVERLAY -->
-      <section class="overlay hidden" id="stickersOverlay" role="dialog" aria-labelledby="stickersHeading">
+      <section class="overlay hidden" id="stickersOverlay" style="z-index: 60;" role="dialog" aria-labelledby="stickersHeading">
         <div class="popup">
           <div class="popup-kicker" id="stickersKicker">PERSONAL BEST · SAVED LOCALLY</div>
           <h2 class="popup-title" id="stickersHeading" style="font-size: clamp(18px, 4.4vw, 24px);">STICKER ALBUM</h2>
@@ -2734,6 +2734,9 @@
       state.quizCorrect = 0;
       state.quizTotal = 0;
       state.midGamesDone = { grocery: false, tools: false, kids: false };
+      state.doorGamesPlayed = { zynvo: false, name: false };
+      state.doorTipTimer = 14;
+      state.doorTipCount = 0;
       state.midGamesWon = 0;
       state.kidsBooksTorn = 0;
       state.midIntro = null;
@@ -2987,6 +2990,9 @@
       state.midBubble = null;
       state.floats = [];
       state.sponsorScene = { kind, t: 0, dur: 4.2, beat: 0 };
+      if (!state.doorGamesPlayed) state.doorGamesPlayed = { zynvo: false, name: false };
+      state.doorGamesPlayed[kind] = true;
+      state.doorTipTimer = 30;
       state.mode = "sponsor_cutscene";
       document.getElementById("outsideOverlay").classList.add("hidden");
       document.getElementById("midGameOverlay").classList.add("hidden");
@@ -4903,11 +4909,13 @@
           state.dad.x = 165; state.dad.y = 58;
           state.dad.path = makeHomePath(165, 58, 166, 74);
         }
+        state.doorTipTimer = 6;
         addFloat(160, 72, "DAY 2!", PAL.turmeric, 1.8);
-        setStatus("Day 2: Back from Kirana! Dad is home now — keep studying!");
+        setStatus("Day 2: Dad is home! Tip: Step out the front door for Zynvo + name.com breaks!");
       } else if (kind === "kids") {
+        state.doorTipTimer = 5;
         addFloat(160, 72, "KIDS GONE!", PAL.lime, 1.6);
-        setStatus("Phew! Rishtedaar kids calmed down! Finish revising before exam morning!");
+        setStatus("Phew! Kids gone! Try the front door for Zynvo Social or name.com!");
       } else if (kind === "zynvo") {
         addFloat(160, 72, "RECHARGED!", PAL.turmeric, 1.6);
         setStatus("Back from Zynvo Social campus hangout! Fresh energy to study.");
@@ -4916,7 +4924,7 @@
         setStatus("Back from name.com marketplace! Feeling sharp for the exam.");
       } else {
         addFloat(160, 72, "DAY 3 · EXAM DAY!", PAL.turmeric, 1.8);
-        setStatus("Exam Morning! Last revision before 9:00 AM board exam!");
+        setStatus("Exam Morning! Last revision — or grab a quick name.com / Zynvo boost outside!");
       }
       state.friend.spawnTimer = 18 + Math.random() * 5;
       syncTouchLabels();
@@ -5248,18 +5256,19 @@
           }
         }
 
-        // Ongoing station effects (moderate home pace, lights stay on!)
-        const relNoisePenalty = (state.relatives.active && state.relatives.quietTimer <= 0) ? 0.65 : 1.0;
+        // Ongoing station effects (moderate home pace, slightly harder studying!)
+        const relNoisePenalty = (state.relatives.active && state.relatives.quietTimer <= 0) ? 0.55 : 1.0;
         if (state.activeAction === "studying") {
           state.studiedSeconds += dt;
-          const eff = (state.energy > 18 ? 1 : 0.45) * relNoisePenalty;
-          state.prep = clamp(state.prep + dt * 4.8 * eff, 0, 100);
-          state.energy = clamp(state.energy - dt * 3.4, 0, 100);
-          const extraStress = (state.relatives.active && state.relatives.quietTimer <= 0) ? 1.8 : 0;
-          state.stress = clamp(state.stress + dt * ((state.energy < 25 ? 5.8 : 2.6) + extraStress), 0, 100);
+          const focusPen = state.energy <= 24 ? 0.40 : (state.stress > 78 ? 0.72 : 1.0);
+          const eff = focusPen * relNoisePenalty;
+          state.prep = clamp(state.prep + dt * 3.7 * eff, 0, 100);
+          state.energy = clamp(state.energy - dt * 4.3, 0, 100);
+          const extraStress = (state.relatives.active && state.relatives.quietTimer <= 0) ? 2.3 : 0;
+          state.stress = clamp(state.stress + dt * ((state.energy < 30 ? 6.6 : 3.5) + extraStress), 0, 100);
           if (Math.random() < dt * 1.3) {
-            const msg = relNoisePenalty < 1 ? "NOISY!" : "+PREP";
-            const col = relNoisePenalty < 1 ? PAL.marigold : PAL.sage;
+            const msg = relNoisePenalty < 1 ? "NOISY!" : state.energy <= 24 ? "TIRED!" : state.stress > 78 ? "STRESSED!" : "+PREP";
+            const col = (relNoisePenalty < 1 || state.energy <= 24 || state.stress > 78) ? PAL.marigold : PAL.sage;
             addFloat(88, 56, msg, col, 0.9);
           }
           if (Math.random() < dt * 2.5) spawnSteam(84, 62, 1, PAL.cream);
@@ -5286,6 +5295,29 @@
         if (state.energy <= 0 && state.stress >= 99) {
           finishGame("faint");
           return;
+        }
+
+        // Mom or Dad reminds Vedant to check outside the door for a surprise!
+        if (!state.friend.active && state.mom.state !== "scold" && (!state.doorGamesPlayed || !state.doorGamesPlayed.zynvo || !state.doorGamesPlayed.name)) {
+          state.doorTipTimer = (typeof state.doorTipTimer === "number" ? state.doorTipTimer : 14) - dt;
+          if (state.doorTipTimer <= 0 && !state.speech) {
+            const useDad = state.dad.active && ((state.doorTipCount || 0) % 2 === 1);
+            const who = useDad ? "dad" : "mom";
+            const actor = useDad ? state.dad : state.mom;
+            const lines = [
+              "GO OUTSIDE! SURPRISE!",
+              "CHECK DOOR! SURPRISE!",
+              "STEP OUT! SURPRISE!",
+            ];
+            const idx = (state.doorTipCount || 0) % lines.length;
+            state.doorTipCount = (state.doorTipCount || 0) + 1;
+            state.doorTipTimer = 24;
+            showSpeech(who, lines[idx], actor.x, actor.y - 18, 4.2);
+            setStatus(useDad
+              ? 'Dad says: "Vedant, check outside the door — surprise waiting!"'
+              : 'Mom says: "Beta, go outside the door — there is a surprise!"');
+            sfx.tick();
+          }
         }
 
         updateMom(dt);
@@ -5643,7 +5675,13 @@
         }
       }
       if (state.speech) {
-        drawSpeechBubble(state.speech.x, state.speech.y, state.speech.text, state.speech.who === "mom");
+        const sx = state.speech.who === "mom" ? state.mom.x
+          : (state.speech.who === "dad" && state.dad.active) ? state.dad.x
+          : state.speech.x;
+        const sy = state.speech.who === "mom" ? state.mom.y - 18
+          : (state.speech.who === "dad" && state.dad.active) ? state.dad.y - 18
+          : state.speech.y;
+        drawSpeechBubble(sx, sy, state.speech.text, state.speech.who === "mom");
       }
       for (const f of state.floats) {
         ctx.save();
