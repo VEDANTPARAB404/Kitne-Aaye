@@ -1,0 +1,6 @@
+{
+  "name": "Kitne Aaye?",
+  "description": "A warm 320x196 pixel-art exam prep game where you study, brew chai, dodge Mom, and survive the board exam hall.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

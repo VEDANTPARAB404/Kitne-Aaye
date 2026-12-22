@@ -1,0 +1,4676 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kitne Aaye?</title>
+  <meta name="description" content="Kitne Aaye? — A warm 320x196 pixel-art exam prep game. Study, make chai, dodge Mom, and survive the board exam hall." />
+  <meta property="og:title" content="Kitne Aaye?" />
+  <meta property="og:description" content="A warm 320x196 pixel-art exam prep game. Study, make chai, dodge Mom, and survive the board exam hall." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root {
+      --ink: #1b1116;
+      --espresso: #2c1d21;
+      --teak-d: #462c2b;
+      --teak-m: #6a4033;
+      --teak-l: #966143;
+      --ochre: #c98f5c;
+      --sand: #e8b882;
+      --cream: #f9dfba;
+      --ivory: #fff5e1;
+      --maroon: #5c2a2e;
+      --vermilion: #993439;
+      --terracotta: #d45b43;
+      --marigold: #ef9246;
+      --turmeric: #f5c852;
+      --chalk-d: #2d4234;
+      --chalk-m: #46694a;
+      --sage: #7a9b62;
+      --indigo: #39485d;
+      --steel: #5c708a;
+      --mist: #9db0bc;
+      --plaster: #d9cbb6;
+      --pixel-font: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--ink);
+      color: var(--cream);
+      font-family: var(--pixel-font);
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(45deg, rgba(44, 29, 33, 0.55) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(44, 29, 33, 0.55) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(44, 29, 33, 0.55) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(44, 29, 33, 0.55) 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      gap: 8px;
+    }
+
+    /* Pixel-stepped panel frame */
+    .pixel-box {
+      background: var(--espresso);
+      border: 3px solid var(--teak-d);
+      box-shadow:
+        0 0 0 2px var(--ink),
+        inset 0 2px 0 var(--teak-m),
+        inset 0 -2px 0 var(--ink),
+        0 6px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    /* Top HUD */
+    .hud {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .game-title-sm {
+      font-size: clamp(13px, 3.2vw, 17px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--turmeric);
+      text-shadow: 2px 2px 0 var(--ink);
+      white-space: nowrap;
+    }
+
+    .hud-clock {
+      font-size: clamp(11px, 2.7vw, 14px);
+      font-weight: 800;
+      color: var(--ivory);
+      background: var(--ink);
+      border: 2px solid var(--teak-l);
+      padding: 3px 7px;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-meters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      flex: 1 1 280px;
+      justify-content: flex-end;
+    }
+
+    .meter {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 78px;
+      flex: 1 1 82px;
+      max-width: 132px;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--cream);
+      text-shadow: 1px 1px 0 var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meter-track {
+      height: 11px;
+      background: var(--ink);
+      border: 2px solid var(--teak-l);
+      padding: 1px;
+      display: flex;
+      gap: 1px;
+    }
+
+    .meter-seg {
+      flex: 1;
+      height: 100%;
+      background: #2f2024;
+    }
+
+    .meter-seg.fill-prep { background: var(--sage); box-shadow: inset 0 2px 0 #a3c284; }
+    .meter-seg.fill-energy { background: var(--turmeric); box-shadow: inset 0 2px 0 var(--ivory); }
+    .meter-seg.fill-stress { background: var(--terracotta); box-shadow: inset 0 2px 0 var(--marigold); }
+    .meter-seg.fill-stress-hi { background: var(--vermilion); box-shadow: inset 0 2px 0 var(--terracotta); }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Pixel buttons */
+    .px-btn {
+      appearance: none;
+      font-family: var(--pixel-font);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ivory);
+      background: var(--teak-m);
+      border: 2px solid var(--ink);
+      padding: 6px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow:
+        inset 0 2px 0 var(--ochre),
+        inset -2px 0 0 var(--teak-d),
+        inset 0 -3px 0 var(--teak-d),
+        0 3px 0 var(--ink);
+      transition: transform 60ms ease;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .px-btn:hover {
+      background: var(--teak-l);
+    }
+
+    .px-btn:active, .px-btn.pressed {
+      transform: translateY(2px);
+      box-shadow:
+        inset 0 2px 0 var(--teak-d),
+        0 1px 0 var(--ink);
+    }
+
+    .px-btn:focus-visible {
+      outline: 2px solid var(--turmeric);
+      outline-offset: 2px;
+    }
+
+    .px-btn-primary {
+      background: var(--vermilion);
+      color: var(--ivory);
+      box-shadow:
+        inset 0 2px 0 var(--terracotta),
+        inset -2px 0 0 var(--maroon),
+        inset 0 -3px 0 var(--maroon),
+        0 3px 0 var(--ink);
+    }
+
+    .px-btn-primary:hover {
+      background: var(--terracotta);
+    }
+
+    .px-btn-gold {
+      background: var(--marigold);
+      color: var(--ink);
+      box-shadow:
+        inset 0 2px 0 var(--turmeric),
+        inset -2px 0 0 #b86228,
+        inset 0 -3px 0 #b86228,
+        0 3px 0 var(--ink);
+    }
+
+    .px-btn-gold:hover {
+      background: var(--turmeric);
+    }
+
+    .px-btn-sage {
+      background: var(--chalk-m);
+      color: var(--ivory);
+      box-shadow:
+        inset 0 2px 0 var(--sage),
+        inset -2px 0 0 var(--chalk-d),
+        inset 0 -3px 0 var(--chalk-d),
+        0 3px 0 var(--ink);
+    }
+
+    .px-btn-sage:hover {
+      background: var(--sage);
+      color: var(--ink);
+    }
+
+    .px-btn-sm {
+      padding: 4px 8px;
+      font-size: 11px;
+    }
+
+    /* Viewport frame */
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--ink);
+      border: 4px solid var(--teak-d);
+      box-shadow:
+        0 0 0 2px var(--ink),
+        inset 0 0 0 2px var(--teak-m),
+        0 8px 0 rgba(0, 0, 0, 0.55);
+      line-height: 0;
+      max-width: 100%;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    /* Status line below canvas (readable on phone) */
+    .status-bar {
+      width: 100%;
+      max-width: 960px;
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: clamp(12px, 3vw, 13px);
+      font-weight: 700;
+      color: var(--cream);
+      min-height: 36px;
+    }
+
+    .status-msg {
+      color: var(--ivory);
+      line-height: 1.35;
+    }
+
+    .status-hint {
+      color: var(--sand);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    /* Touch controls (visible on mobile or narrow screens) */
+    .touch-controls {
+      width: 100%;
+      max-width: 960px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px 10px;
+    }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 820px) {
+      .touch-controls {
+        display: flex;
+      }
+      .status-hint {
+        display: none;
+      }
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 4px;
+    }
+
+    .dpad button {
+      padding: 0;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dpad-blank {
+      visibility: hidden;
+    }
+
+    .action-pad {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .action-pad .px-btn {
+      min-width: 112px;
+      min-height: 46px;
+      font-size: 13px;
+    }
+
+    /* Pixel Overlay Popups (Title, Pause, Quiz, Ending) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(27, 17, 22, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 40;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .popup {
+      width: 100%;
+      max-width: 470px;
+      background: var(--espresso);
+      border: 4px solid var(--sand);
+      box-shadow:
+        0 0 0 3px var(--ink),
+        inset 0 3px 0 var(--ivory),
+        inset 0 -3px 0 var(--teak-d),
+        0 8px 0 var(--ink);
+      padding: 16px 18px;
+      color: var(--ivory);
+      line-height: 1.45;
+      max-height: 96%;
+      overflow-y: auto;
+    }
+
+    .popup-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--turmeric);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .popup-title {
+      font-size: clamp(20px, 5vw, 28px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--turmeric);
+      text-shadow: 3px 3px 0 var(--ink);
+      margin: 0 0 8px;
+      line-height: 1.15;
+    }
+
+    .popup-sub {
+      font-size: clamp(12px, 3vw, 13px);
+      color: var(--cream);
+      margin: 0 0 12px;
+    }
+
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 10px;
+      margin: 0 0 14px;
+      padding: 9px 10px;
+      background: var(--ink);
+      border: 2px solid var(--teak-l);
+      font-size: clamp(11px, 2.7vw, 12px);
+      color: var(--cream);
+    }
+
+    .rule-item b {
+      color: var(--turmeric);
+    }
+
+    .popup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .popup-actions .px-btn {
+      flex: 1 1 auto;
+      padding: 9px 14px;
+      font-size: 13px;
+      min-height: 40px;
+    }
+
+    /* Exam Quiz options */
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .quiz-options .px-btn {
+      text-align: left;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      font-size: clamp(12px, 3vw, 13px);
+      padding: 9px 12px;
+      min-height: 40px;
+      white-space: normal;
+      line-height: 1.3;
+    }
+
+    /* Report Card Ending */
+    .report-card {
+      background: var(--cream);
+      color: var(--ink);
+      border: 3px solid var(--teak-d);
+      padding: 10px 12px;
+      margin: 8px 0 12px;
+      box-shadow: inset 0 2px 0 var(--ivory);
+    }
+
+    .report-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 2px dashed var(--teak-m);
+      padding-bottom: 6px;
+      margin-bottom: 7px;
+    }
+
+    .report-pct {
+      font-size: clamp(22px, 6vw, 30px);
+      font-weight: 900;
+      color: var(--vermilion);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .report-grade {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--chalk-d);
+      letter-spacing: 0.06em;
+    }
+
+    .report-rows {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .report-verdict {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 2px dashed var(--teak-m);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--maroon);
+      line-height: 1.35;
+    }
+
+    /* Compact phone tuning */
+    @media (max-width: 520px) {
+      .app-shell {
+        padding: 5px;
+        gap: 6px;
+        justify-content: flex-start;
+      }
+      .hud {
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      .meter {
+        min-width: 68px;
+        flex: 1 1 68px;
+      }
+      .rule-grid {
+        grid-template-columns: 1fr;
+      }
+      .popup {
+        padding: 12px 13px;
+      }
+      .overlay {
+        padding: 6px;
+      }
+    }
+
+    /* Quiet helper modal outside tiny mobile canvas if viewport is very small */
+    @media (max-height: 460px) {
+      .popup {
+        padding: 10px 12px;
+      }
+      .rule-grid {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP PIXEL HUD -->
+    <header class="hud pixel-box" aria-label="Game Status">
+      <div class="hud-brand">
+        <span class="game-title-sm">KITNE AAYE?</span>
+        <span class="hud-clock" id="hudClock">D1 · 04:00 PM</span>
+      </div>
+
+      <div class="hud-meters">
+        <div class="meter">
+          <div class="meter-top"><span>PREP</span><span id="valPrep">18%</span></div>
+          <div class="meter-track" id="barPrep"></div>
+        </div>
+        <div class="meter">
+          <div class="meter-top"><span>ENRG</span><span id="valEnergy">85%</span></div>
+          <div class="meter-track" id="barEnergy"></div>
+        </div>
+        <div class="meter">
+          <div class="meter-top"><span>STRS</span><span id="valStress">12%</span></div>
+          <div class="meter-track" id="barStress"></div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button type="button" class="px-btn px-btn-sm" id="btnSound" aria-label="Toggle Sound">SFX ON</button>
+        <button type="button" class="px-btn px-btn-sm" id="btnPause" aria-label="Pause Game">PAUSE</button>
+      </div>
+    </header>
+
+    <!-- 320x196 PIXEL CANVAS STAGE -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" width="320" height="196" aria-label="Kitne Aaye? pixel art game canvas"></canvas>
+
+      <!-- TITLE OVERLAY -->
+      <section class="overlay" id="titleOverlay" role="dialog" aria-labelledby="titleHeading">
+        <div class="popup">
+          <div class="popup-kicker">3 DAYS UNTIL BOARD EXAMS</div>
+          <h1 class="popup-title" id="titleHeading">KITNE AAYE?</h1>
+          <p class="popup-sub">
+            Study hard, brew masala chai, sleep enough, and don't let Mom catch you on the laptop before exam morning!
+          </p>
+          <div class="rule-grid">
+            <div class="rule-item"><b>MOVE:</b> WASD / Arrows / Tap</div>
+            <div class="rule-item"><b>ACT:</b> Space / E / Tap Spot</div>
+            <div class="rule-item"><b>DESK:</b> Study (+Prep)</div>
+            <div class="rule-item"><b>BED:</b> Sleep (+Energy)</div>
+            <div class="rule-item"><b>KITCHEN:</b> Chai &amp; Snacks</div>
+            <div class="rule-item"><b>EXAM:</b> Write &amp; Dodge Sir!</div>
+          </div>
+          <div class="popup-actions">
+            <button type="button" class="px-btn px-btn-primary" id="btnStart">START GAME</button>
+            <button type="button" class="px-btn px-btn-gold" id="btnStartExam">JUMP TO EXAM</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE OVERLAY -->
+      <section class="overlay hidden" id="pauseOverlay" role="dialog" aria-labelledby="pauseHeading">
+        <div class="popup">
+          <div class="popup-kicker">PAUSED</div>
+          <h2 class="popup-title" id="pauseHeading">TAKE A BREATH</h2>
+          <p class="popup-sub">Your tea is cooling down. Ready to get back to revision?</p>
+          <div class="popup-actions">
+            <button type="button" class="px-btn px-btn-sage" id="btnResume">RESUME</button>
+            <button type="button" class="px-btn" id="btnRestartPause">RESTART</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXAM POP QUIZ OVERLAY -->
+      <section class="overlay hidden" id="quizOverlay" role="dialog" aria-labelledby="quizHeading">
+        <div class="popup">
+          <div class="popup-kicker" id="quizKicker">BOARD EXAM · BONUS QUESTION</div>
+          <h2 class="popup-title" id="quizHeading" style="font-size: clamp(16px, 4vw, 20px);">Question?</h2>
+          <div class="quiz-options" id="quizOptions"></div>
+        </div>
+      </section>
+
+      <!-- EXAM CHEAT MENU OVERLAY -->
+      <section class="overlay hidden" id="cheatOverlay" role="dialog" aria-labelledby="cheatHeading">
+        <div class="popup">
+          <div class="popup-kicker" id="cheatKicker">RISKY SHORTCUT · CHECK INVIGILATOR!</div>
+          <h2 class="popup-title" id="cheatHeading" style="font-size: clamp(17px, 4vw, 22px);">CHEAT OPTIONS</h2>
+          <p class="popup-sub" id="cheatRiskText">Wait until the Invigilator walks away before trying a trick. 2 warnings = paper cancelled!</p>
+          <div class="quiz-options">
+            <button type="button" class="px-btn px-btn-primary" id="btnCheatChit">Hidden Chit (+22% Sheet, +8 Marks · High Risk)</button>
+            <button type="button" class="px-btn px-btn-gold" id="btnCheatWhisper">Whisper to Neighbor (+14% Sheet, +5 Marks · Med Risk)</button>
+            <button type="button" class="px-btn" id="btnCheatCancel">Cancel (Keep Writing Honestly)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MID-GAME INTRO OVERLAY (Between Days) -->
+      <section class="overlay hidden" id="midGameOverlay" role="dialog" aria-labelledby="midHeading">
+        <div class="popup">
+          <div class="popup-kicker" id="midKicker">DAY 2 MORNING · CHORE</div>
+          <h2 class="popup-title" id="midHeading" style="font-size: clamp(17px, 4.2vw, 22px);">KIRANA RUN!</h2>
+          <p class="popup-sub" id="midSub">Mom says: "Vedant! Doodh aur sabzi la — jaldi!" Grab all items from the list before time runs out.</p>
+          <div class="rule-grid" id="midRules">
+            <div class="rule-item"><b>TAP / CLICK:</b> Pick Item</div>
+            <div class="rule-item"><b>KEYS:</b> Arrows + Space / 1-8</div>
+          </div>
+          <div class="popup-actions">
+            <button type="button" class="px-btn px-btn-gold" id="btnMidStart">START CHORE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MID-GAME RESULT OVERLAY -->
+      <section class="overlay hidden" id="midResultOverlay" role="dialog" aria-labelledby="midResHeading">
+        <div class="popup">
+          <div class="popup-kicker" id="midResKicker">CHORE COMPLETE</div>
+          <h2 class="popup-title" id="midResHeading" style="font-size: clamp(17px, 4.2vw, 22px);">SHABASH VEDANT!</h2>
+          <p class="popup-sub" id="midResSub">Mom is smiling! Ready to hit the books?</p>
+          <div class="rule-grid" id="midResStats"></div>
+          <div class="popup-actions">
+            <button type="button" class="px-btn px-btn-sage" id="btnMidContinue">BACK TO STUDY</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENDING / REPORT CARD OVERLAY -->
+      <section class="overlay hidden" id="endOverlay" role="dialog" aria-labelledby="endHeading">
+        <div class="popup">
+          <div class="popup-kicker" id="endKicker">RESULT DAY</div>
+          <h2 class="popup-title" id="endHeading">KITNE AAYE?</h2>
+          <div class="report-card">
+            <div class="report-head">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:#6a4033;">FINAL RESULT</div>
+                <div class="report-grade" id="endGrade">FIRST CLASS</div>
+              </div>
+              <div class="report-pct" id="endPct">84%</div>
+            </div>
+            <div class="report-rows" id="endBreakdown"></div>
+            <div class="report-verdict" id="endVerdict">Mom says: "Accha hai, par Sharma ji ka beta..."</div>
+          </div>
+          <div class="popup-actions">
+            <button type="button" class="px-btn px-btn-primary" id="btnPlayAgain">PLAY AGAIN</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- READABLE STATUS BAR -->
+    <div class="status-bar pixel-box">
+      <div class="status-msg" id="statusMsg">Walk to the Study Desk, Bed, Laptop, Sofa, Fridge, or Stove.</div>
+      <div id="examActionBar" style="display:none; align-items:center; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="px-btn px-btn-sm px-btn-sage" id="btnExamWriteBar">WRITE (SPC)</button>
+        <button type="button" class="px-btn px-btn-sm px-btn-gold" id="btnExamPeekBar">PEEK (C)</button>
+        <button type="button" class="px-btn px-btn-sm px-btn-primary" id="btnExamCheatBar">CHEAT (X)</button>
+      </div>
+      <div class="status-hint" id="statusHint">WASD / ARROWS · SPACE TO ACT</div>
+    </div>
+
+    <!-- PHONE / TOUCH CONTROLS -->
+    <div class="touch-controls" id="touchControls" aria-label="Touch Controls">
+      <div class="dpad">
+        <span class="dpad-blank"></span>
+        <button type="button" class="px-btn" data-dir="up" aria-label="Move Up">&#9650;</button>
+        <span class="dpad-blank"></span>
+        <button type="button" class="px-btn" data-dir="left" aria-label="Move Left">&#9664;</button>
+        <span class="dpad-blank"></span>
+        <button type="button" class="px-btn" data-dir="right" aria-label="Move Right">&#9654;</button>
+        <span class="dpad-blank"></span>
+        <button type="button" class="px-btn" data-dir="down" aria-label="Move Down">&#9660;</button>
+        <span class="dpad-blank"></span>
+      </div>
+      <div class="action-pad">
+        <button type="button" class="px-btn px-btn-gold" id="btnActTouch">ACT</button>
+        <button type="button" class="px-btn px-btn-sage" id="btnPeekTouch" style="display:none;">PEEK</button>
+        <button type="button" class="px-btn px-btn-primary" id="btnCheatTouch" style="display:none;">CHEAT</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // =========================================================================
+    // 1. LIMITED 24-COLOR WARM PALETTE ("Kitne Aaye?" Master Palette)
+    // =========================================================================
+    const PAL = {
+      ink:        "#1b1116", // 00 deep plum-black outline
+      espresso:   "#2c1d21", // 01 dark trim & shadow
+      teakD:      "#462c2b", // 02 dark wood
+      teakM:      "#6a4033", // 03 mid wood
+      teakL:      "#966143", // 04 light wood
+      ochre:      "#c98f5c", // 05 warm wood highlight
+      sand:       "#e8b882", // 06 tile highlight & glow
+      cream:      "#f9dfba", // 07 wall & paper
+      ivory:      "#fff5e1", // 08 brightest highlight & steam
+      skinD:      "#b68c64", // 09 skin shade
+      skinM:      "#dca072", // 10 skin mid
+      skinL:      "#f0be91", // 11 skin light
+      maroon:     "#5c2a2e", // 12 saree & quilt shade
+      vermilion:  "#993439", // 13 Mom saree & sindoor
+      terracotta: "#d45b43", // 14 quilt stripe & alert
+      marigold:   "#ef9246", // 15 lamp glow & gold border
+      turmeric:   "#f5c852", // 16 gold accent & bulb
+      chalkD:     "#2d4234", // 17 blackboard dark
+      chalkM:     "#46694a", // 18 blackboard mid
+      sage:       "#7a9b62", // 19 leaf & cushion
+      indigo:     "#39485d", // 20 jeans & night sky
+      steel:      "#5c708a", // 21 shirt & laptop screen
+      mist:       "#9db0bc", // 22 fridge & glass
+      plaster:    "#d9cbb6", // 23 wall plaster base
+    };
+
+    const W = 320;
+    const H = 196;
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    ctx.imageSmoothingEnabled = false;
+
+    // Sharp responsive integer-friendly scaling (pixels stay uniform & square)
+    const stageWrap = document.getElementById("stageWrap");
+    function resizeCanvas() {
+      const vw = Math.max(240, window.innerWidth - 20);
+      const vh = window.innerHeight;
+      const isNarrow = window.innerWidth <= 820;
+      const reservedH = isNarrow ? 280 : 158;
+      const maxH = Math.max(180, vh - reservedH);
+      const maxW = Math.min(vw, 960);
+
+      let scale = Math.min(maxW / W, maxH / H);
+      if (scale >= 2 && !isNarrow) {
+        scale = Math.floor(scale);
+      } else {
+        scale = Math.max(0.85, scale);
+      }
+      const cw = Math.round(W * scale);
+      const ch = Math.round(H * scale);
+      canvas.style.width = cw + "px";
+      canvas.style.height = ch + "px";
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // =========================================================================
+    // 2. BUILT-IN CRISP 4x5 PIXEL BITMAP FONT (Zero external fonts/images)
+    // =========================================================================
+    const FONT = {
+      A: ["0110","1001","1111","1001","1001"],
+      B: ["1110","1001","1110","1001","1110"],
+      C: ["0111","1000","1000","1000","0111"],
+      D: ["1110","1001","1001","1001","1110"],
+      E: ["1111","1000","1110","1000","1111"],
+      F: ["1111","1000","1110","1000","1000"],
+      G: ["0111","1000","1011","1001","0111"],
+      H: ["1001","1001","1111","1001","1001"],
+      I: ["111","010","010","010","111"],
+      J: ["0011","0001","0001","1001","0110"],
+      K: ["1001","1010","1100","1010","1001"],
+      L: ["1000","1000","1000","1000","1111"],
+      M: ["10001","11011","10101","10001","10001"],
+      N: ["1001","1101","1011","1001","1001"],
+      O: ["0110","1001","1001","1001","0110"],
+      P: ["1110","1001","1110","1000","1000"],
+      Q: ["0110","1001","1001","1010","0101"],
+      R: ["1110","1001","1110","1010","1001"],
+      S: ["0111","1000","0110","0001","1110"],
+      T: ["111","010","010","010","010"],
+      U: ["1001","1001","1001","1001","0110"],
+      V: ["101","101","101","101","010"],
+      W: ["10001","10001","10101","11011","10001"],
+      X: ["1001","1001","0110","1001","1001"],
+      Y: ["101","101","010","010","010"],
+      Z: ["1111","0010","0100","1000","1111"],
+      "0": ["0110","1001","1011","1101","0110"],
+      "1": ["010","110","010","010","111"],
+      "2": ["1110","0001","0110","1000","1111"],
+      "3": ["1110","0001","0110","0001","1110"],
+      "4": ["1001","1001","1111","0001","0001"],
+      "5": ["1111","1000","1110","0001","1110"],
+      "6": ["0111","1000","1110","1001","0110"],
+      "7": ["1111","0001","0010","0100","0100"],
+      "8": ["0110","1001","0110","1001","0110"],
+      "9": ["0110","1001","0111","0001","1110"],
+      "!": ["1","1","1","0","1"],
+      "?": ["1110","0001","0110","0000","0100"],
+      ":": ["0","1","0","1","0"],
+      ".": ["0","0","0","0","1"],
+      ",": ["0","0","0","1","1"],
+      "-": ["000","000","111","000","000"],
+      "+": ["000","010","111","010","000"],
+      "/": ["001","001","010","100","100"],
+      "%": ["101","001","010","100","101"],
+      "'": ["1","1","0","0","0"],
+      "(": ["01","10","10","10","01"],
+      ")": ["10","01","01","01","10"],
+      " ": ["00","00","00","00","00"],
+    };
+
+    function measurePixelText(str, scale = 1) {
+      const s = String(str).toUpperCase();
+      let w = 0;
+      for (let i = 0; i < s.length; i++) {
+        const g = FONT[s[i]] || FONT[" "];
+        w += (g[0].length + 1) * scale;
+      }
+      return Math.max(0, w - scale);
+    }
+
+    function drawPixelText(str, x, y, color = PAL.ivory, scale = 1, align = "left", shadow = PAL.ink) {
+      const s = String(str).toUpperCase();
+      const tw = measurePixelText(s, scale);
+      let cx = Math.round(x);
+      if (align === "center") cx = Math.round(x - tw / 2);
+      else if (align === "right") cx = Math.round(x - tw);
+      const cy = Math.round(y);
+
+      for (let pass = shadow ? 0 : 1; pass < 2; pass++) {
+        let px = cx;
+        const ox = pass === 0 ? 1 : 0;
+        const oy = pass === 0 ? 1 : 0;
+        ctx.fillStyle = pass === 0 ? shadow : color;
+        for (let i = 0; i < s.length; i++) {
+          const g = FONT[s[i]] || FONT[" "];
+          for (let r = 0; r < g.length; r++) {
+            const row = g[r];
+            for (let c = 0; c < row.length; c++) {
+              if (row[c] === "1") {
+                ctx.fillRect(px + c * scale + ox, cy + r * scale + oy, scale, scale);
+              }
+            }
+          }
+          px += (g[0].length + 1) * scale;
+        }
+      }
+    }
+
+    // Small helper for crisp pixel rectangles
+    function rect(x, y, w, h, col) {
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function box(x, y, w, h, fill, outline = PAL.ink) {
+      x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+      ctx.fillStyle = outline;
+      ctx.fillRect(x, y, w, h);
+      if (w > 2 && h > 2) {
+        ctx.fillStyle = fill;
+        ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+      }
+    }
+
+    function shadowEllipse(cx, cy, rx, ry, alpha = 0.28) {
+      ctx.save();
+      ctx.fillStyle = PAL.ink;
+      ctx.globalAlpha = alpha;
+      for (let dy = -ry; dy <= ry; dy++) {
+        const half = Math.floor(rx * Math.sqrt(Math.max(0, 1 - (dy * dy) / (ry * ry + 0.01))));
+        if (half > 0) {
+          ctx.fillRect(Math.round(cx - half), Math.round(cy + dy), half * 2, 1);
+        }
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO SYNTH (Zero assets — gentle warm pixel SFX)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = "square", vol = 0.04, slideTo = null, delay = 0) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const t = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (slideTo !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t + dur);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    }
+
+    const sfx = {
+      step() { playTone(145 + Math.random() * 20, 0.035, "triangle", 0.018); },
+      study() { playTone(520, 0.05, "square", 0.022, 620); },
+      chai() {
+        playTone(440, 0.08, "triangle", 0.038);
+        playTone(554, 0.08, "triangle", 0.038, null, 0.07);
+        playTone(659, 0.14, "triangle", 0.04, null, 0.14);
+      },
+      snack() {
+        playTone(320, 0.06, "square", 0.024, 420);
+        playTone(460, 0.08, "triangle", 0.028, 520, 0.06);
+      },
+      scold() {
+        playTone(330, 0.11, "sawtooth", 0.038, 260);
+        playTone(240, 0.16, "sawtooth", 0.042, 165, 0.1);
+      },
+      praise() {
+        playTone(523, 0.09, "triangle", 0.036);
+        playTone(659, 0.1, "triangle", 0.036, null, 0.08);
+        playTone(784, 0.18, "triangle", 0.04, null, 0.16);
+      },
+      sleep() {
+        playTone(293, 0.14, "sine", 0.03, 240);
+        playTone(220, 0.22, "sine", 0.03, 196, 0.12);
+      },
+      bell() {
+        for (let i = 0; i < 4; i++) {
+          playTone(980, 0.06, "square", 0.035, 920, i * 0.09);
+        }
+      },
+      tick() { playTone(760, 0.025, "triangle", 0.015); },
+      write() { playTone(380 + Math.random() * 90, 0.03, "square", 0.016); },
+      caught() {
+        playTone(210, 0.16, "sawtooth", 0.05, 110);
+        playTone(180, 0.24, "sawtooth", 0.05, 90, 0.12);
+      },
+      win() {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.16, "triangle", 0.045, null, i * 0.1));
+      },
+      lose() {
+        [349, 311, 277, 220].forEach((f, i) => playTone(f, 0.2, "sawtooth", 0.032, null, i * 0.14));
+      },
+      grab() {
+        playTone(620, 0.05, "triangle", 0.035, 860);
+        playTone(880, 0.07, "triangle", 0.03, null, 0.045);
+      },
+      shuffle() {
+        playTone(300, 0.05, "square", 0.025, 480);
+        playTone(520, 0.05, "square", 0.025, 340, 0.05);
+      },
+      wrong() {
+        playTone(185, 0.11, "sawtooth", 0.045, 130);
+      },
+    };
+
+    // =========================================================================
+    // 4. 16x24 CHARACTER SPRITE ENGINE (Auto Dark Outlines + 4-Dir 4-Frame Walk)
+    // =========================================================================
+    // Draws crisp 16x24 sprite onto an offscreen canvas with automatic 1px #1b1116 outline
+    const spriteCache = new Map();
+
+    function px(grid, x, y, c) {
+      if (x >= 1 && x <= 14 && y >= 1 && y <= 22) {
+        grid[y * 16 + x] = c;
+      }
+    }
+    function pRect(grid, x, y, w, h, c) {
+      for (let yy = y; yy < y + h; yy++) {
+        for (let xx = x; xx < x + w; xx++) px(grid, xx, yy, c);
+      }
+    }
+
+    function finalizeSprite(grid) {
+      const c = document.createElement("canvas");
+      c.width = 16;
+      c.height = 24;
+      const g = c.getContext("2d");
+      // 1px dark outline (#1b1116) around any filled pixel
+      g.fillStyle = PAL.ink;
+      for (let y = 0; y < 24; y++) {
+        for (let x = 0; x < 16; x++) {
+          if (grid[y * 16 + x]) continue;
+          const hasN =
+            (y > 0 && grid[(y - 1) * 16 + x]) ||
+            (y < 23 && grid[(y + 1) * 16 + x]) ||
+            (x > 0 && grid[y * 16 + x - 1]) ||
+            (x < 15 && grid[y * 16 + x + 1]);
+          if (hasN) g.fillRect(x, y, 1, 1);
+        }
+      }
+      // Interior colored pixels
+      for (let y = 0; y < 24; y++) {
+        for (let x = 0; x < 16; x++) {
+          const col = grid[y * 16 + x];
+          if (col) {
+            g.fillStyle = col;
+            g.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+      return c;
+    }
+
+    function buildCharacterSprite(kind, dir, frame, pose) {
+      const key = `${kind}_${dir}_${frame}_${pose || ""}`;
+      if (spriteCache.has(key)) return spriteCache.get(key);
+
+      const grid = new Array(16 * 24).fill(null);
+
+      // Walk stride bob & leg offsets (4-frame walk cycle: 0 neutral, 1 step L, 2 pass, 3 step R)
+      const isWalk = pose === "walk";
+      const bob = isWalk ? (frame === 1 || frame === 3 ? -1 : 0) : (pose === "idle" && frame === 2 ? 1 : 0);
+      const stepL = isWalk ? (frame === 1 ? -1 : frame === 3 ? 1 : 0) : 0;
+      const stepR = isWalk ? (frame === 3 ? -1 : frame === 1 ? 1 : 0) : 0;
+      const armSwing = isWalk ? (frame === 1 ? 1 : frame === 3 ? -1 : 0) : 0;
+
+      // Palette per character
+      let shirtMain = PAL.steel, shirtHi = PAL.mist, shirtShade = PAL.indigo;
+      let pantsMain = PAL.indigo, pantsShade = PAL.espresso;
+      let hairCol = PAL.espresso, hairHi = PAL.teakD;
+      let skinM = PAL.skinM, skinL = PAL.skinL, skinD = PAL.skinD;
+      let shoeCol = PAL.teakD;
+
+      if (kind === "student") {
+        shirtMain = PAL.steel; shirtHi = PAL.mist; shirtShade = PAL.indigo;
+        pantsMain = PAL.indigo; pantsShade = PAL.espresso;
+        hairCol = PAL.espresso; hairHi = PAL.teakM;
+        shoeCol = PAL.terracotta;
+      } else if (kind === "mom") {
+        shirtMain = PAL.vermilion; shirtHi = PAL.terracotta; shirtShade = PAL.maroon;
+        pantsMain = PAL.vermilion; pantsShade = PAL.maroon;
+        hairCol = PAL.espresso; hairHi = PAL.teakD;
+        shoeCol = PAL.teakM;
+      } else if (kind === "auntie") {
+        shirtMain = PAL.chalkM; shirtHi = PAL.sage; shirtShade = PAL.chalkD;
+        pantsMain = PAL.chalkM; pantsShade = PAL.chalkD;
+        hairCol = PAL.espresso; hairHi = PAL.mist;
+        shoeCol = PAL.teakM;
+      } else if (kind === "dad") {
+        shirtMain = PAL.cream; shirtHi = PAL.ivory; shirtShade = PAL.sand;
+        pantsMain = PAL.teakD; pantsShade = PAL.espresso;
+        hairCol = PAL.espresso; hairHi = PAL.mist;
+        skinM = PAL.skinD; skinL = PAL.skinM; skinD = PAL.teakL;
+        shoeCol = PAL.espresso;
+      } else if (kind === "uncle") {
+        shirtMain = PAL.marigold; shirtHi = PAL.turmeric; shirtShade = PAL.terracotta;
+        pantsMain = PAL.espresso; pantsShade = PAL.ink;
+        hairCol = PAL.espresso; hairHi = PAL.mist;
+        skinM = PAL.skinM; skinL = PAL.skinL; skinD = PAL.skinD;
+        shoeCol = PAL.teakD;
+      } else if (kind === "friend") {
+        shirtMain = PAL.terracotta; shirtHi = PAL.marigold; shirtShade = PAL.vermilion;
+        pantsMain = PAL.indigo; pantsShade = PAL.espresso;
+        hairCol = PAL.espresso; hairHi = PAL.teakM;
+        shoeCol = PAL.ivory;
+      } else if (kind === "invig") {
+        shirtMain = PAL.teakD; shirtHi = PAL.teakM; shirtShade = PAL.espresso;
+        pantsMain = PAL.espresso; pantsShade = PAL.ink;
+        hairCol = PAL.espresso; hairHi = PAL.mist; // graying temples
+        skinM = PAL.skinD; skinL = PAL.skinM; skinD = PAL.teakL;
+        shoeCol = PAL.espresso;
+      } else if (kind.startsWith("npc")) {
+        const palList = [
+          [PAL.sage, PAL.cream, PAL.chalkD, PAL.indigo],
+          [PAL.terracotta, PAL.sand, PAL.maroon, PAL.teakD],
+          [PAL.marigold, PAL.turmeric, PAL.teakM, PAL.indigo],
+          [PAL.plaster, PAL.ivory, PAL.mist, PAL.espresso],
+          [PAL.vermilion, PAL.terracotta, PAL.maroon, PAL.indigo],
+        ];
+        const idx = parseInt(kind.slice(3), 10) % palList.length;
+        [shirtMain, shirtHi, shirtShade, pantsMain] = palList[idx];
+        hairCol = PAL.espresso; hairHi = idx % 2 === 0 ? PAL.teakM : PAL.teakD;
+      }
+
+      // Special student poses!
+      if (kind === "student" && pose === "sleeping") {
+        // Rendered directly tucked on the bed in drawRoom, return placeholder head icon
+        pRect(grid, 4, 8, 8, 7, PAL.skinM);
+        pRect(grid, 4, 6, 8, 3, hairCol);
+        px(grid, 6, 12, PAL.espresso); px(grid, 9, 12, PAL.espresso);
+        const res = finalizeSprite(grid);
+        spriteCache.set(key, res);
+        return res;
+      }
+
+      const hy = 2 + bob; // head top
+
+      if (kind === "mom" || kind === "auntie") {
+        // === MOM / AUNTIE (SAREE, GOLD BORDER, PALLU, BUN + GAJRA, BINDI) ===
+        const sareeMain = kind === "auntie" ? PAL.chalkM : PAL.vermilion;
+        const sareeShade = kind === "auntie" ? PAL.chalkD : PAL.maroon;
+        const sareeHi = kind === "auntie" ? PAL.sage : PAL.terracotta;
+        // Legs / saree lower drape
+        pRect(grid, 4, 15 + bob, 8, 6, sareeMain);
+        pRect(grid, 4, 15 + bob, 2, 6, sareeShade); // fold shadow
+        pRect(grid, 10, 15 + bob, 2, 6, sareeHi); // highlight fold
+        // Gold zari bottom border
+        pRect(grid, 4, 20 + bob, 8, 1, PAL.turmeric);
+        // Subtle stepping sandals
+        const syL = 21 + (stepL < 0 ? -1 : 0);
+        const syR = 21 + (stepR < 0 ? -1 : 0);
+        px(grid, 5, syL, PAL.teakM); px(grid, 6, syL, PAL.teakM);
+        px(grid, 9, syR, PAL.teakM); px(grid, 10, syR, PAL.teakM);
+
+        // Torso / blouse + saree pallu drape
+        pRect(grid, 4, 10 + bob, 8, 6, sareeShade);
+        if (dir === "down") {
+          pRect(grid, 5, 10 + bob, 6, 5, sareeMain);
+          // diagonal gold-bordered pallu
+          px(grid, 4, 10 + bob, PAL.turmeric); px(grid, 5, 11 + bob, PAL.turmeric);
+          px(grid, 6, 12 + bob, PAL.turmeric); px(grid, 7, 13 + bob, PAL.turmeric);
+          px(grid, 8, 14 + bob, PAL.turmeric); px(grid, 9, 15 + bob, PAL.turmeric);
+          px(grid, 4, 11 + bob, PAL.marigold); px(grid, 5, 12 + bob, PAL.marigold);
+          // blouse sleeves + bangles
+          pRect(grid, 3, 11 + bob + armSwing, 2, 4, sareeShade);
+          px(grid, 3, 15 + bob + armSwing, PAL.skinM);
+          px(grid, 3, 14 + bob + armSwing, PAL.turmeric);
+          pRect(grid, 11, 11 + bob - armSwing, 2, 4, sareeShade);
+          px(grid, 12, 15 + bob - armSwing, PAL.skinM);
+          px(grid, 12, 14 + bob - armSwing, PAL.turmeric);
+        } else if (dir === "up") {
+          pRect(grid, 4, 10 + bob, 8, 6, sareeMain);
+          pRect(grid, 5, 10 + bob, 5, 5, sareeShade); // back pallu
+          px(grid, 10, 10 + bob, PAL.turmeric); px(grid, 9, 12 + bob, PAL.turmeric);
+          px(grid, 8, 14 + bob, PAL.turmeric);
+          pRect(grid, 3, 11 + bob + armSwing, 1, 4, PAL.skinM);
+          pRect(grid, 12, 11 + bob - armSwing, 1, 4, PAL.skinM);
+        } else {
+          // Left / Right side saree silhouette
+          const flip = dir === "left";
+          pRect(grid, 5, 10 + bob, 6, 6, sareeMain);
+          pRect(grid, flip ? 6 : 5, 10 + bob, 3, 5, sareeShade);
+          pRect(grid, flip ? 5 : 9, 10 + bob, 1, 6, PAL.turmeric);
+          pRect(grid, 7 + armSwing, 11 + bob, 2, 4, PAL.skinM);
+          px(grid, 7 + armSwing, 14 + bob, PAL.turmeric);
+        }
+
+        // Head
+        pRect(grid, 4, hy + 2, 8, 6, skinM);
+        pRect(grid, 5, hy + 2, 6, 2, skinL);
+        // Hair & classic hair bun + ivory gajra jasmine dots
+        pRect(grid, 4, hy, 8, 3, hairCol);
+        pRect(grid, 5, hy, 4, 1, hairHi);
+        if (dir === "up") {
+          pRect(grid, 4, hy + 2, 8, 5, hairCol);
+          pRect(grid, 6, hy + 4, 4, 4, hairCol); // bun at back
+          px(grid, 6, hy + 3, PAL.ivory); px(grid, 7, hy + 3, PAL.ivory); px(grid, 8, hy + 3, PAL.ivory);
+          px(grid, 9, hy + 4, PAL.ivory);
+        } else if (dir === "down") {
+          px(grid, 4, hy + 3, hairCol); px(grid, 11, hy + 3, hairCol);
+          pRect(grid, 6, hy - 1 < 1 ? 1 : hy - 1, 4, 1, hairCol);
+          // bindi
+          px(grid, 7, hy + 4, PAL.vermilion); px(grid, 8, hy + 4, PAL.vermilion);
+          // eyes & smile
+          px(grid, 5, hy + 5, PAL.ink); px(grid, 10, hy + 5, PAL.ink);
+          px(grid, 7, hy + 7, PAL.maroon); px(grid, 8, hy + 7, PAL.maroon);
+          // earrings
+          px(grid, 4, hy + 6, PAL.turmeric); px(grid, 11, hy + 6, PAL.turmeric);
+        } else {
+          const flip = dir === "left";
+          pRect(grid, flip ? 9 : 4, hy + 2, 3, 5, hairCol);
+          pRect(grid, flip ? 11 : 2, hy + 3, 3, 3, hairCol);
+          px(grid, flip ? 11 : 4, hy + 2, PAL.ivory); // gajra!
+          px(grid, flip ? 11 : 4, hy + 3, PAL.ivory);
+          px(grid, flip ? 5 : 10, hy + 5, PAL.ink); // eye
+          px(grid, flip ? 4 : 11, hy + 4, PAL.vermilion); // bindi side
+        }
+      } else {
+        // === STANDARD CHARACTER (STUDENT / INVIGILATOR / EXAM NPCs) ===
+        // Legs & shoes
+        const lFootY = 20 + stepL;
+        const rFootY = 20 + stepR;
+        if (dir === "left" || dir === "right") {
+          const f = dir === "left" ? 1 : -1;
+          pRect(grid, 6 + stepL, 16 + bob, 3, 5, pantsMain);
+          pRect(grid, 7 + stepR, 16 + bob, 3, 5, pantsShade);
+          pRect(grid, 6 + stepL + (f < 0 ? 1 : -1), Math.min(22, lFootY), 3, 2, shoeCol);
+          pRect(grid, 7 + stepR, Math.min(22, rFootY), 3, 2, shoeCol);
+        } else {
+          pRect(grid, 5, 16 + bob, 3, 5, pantsMain);
+          pRect(grid, 8, 16 + bob, 3, 5, pantsShade);
+          pRect(grid, 5, Math.min(22, lFootY), 3, 2, shoeCol);
+          pRect(grid, 8, Math.min(22, rFootY), 3, 2, shoeCol);
+        }
+
+        // Torso / shirt
+        pRect(grid, 4, 10 + bob, 8, 6, shirtMain);
+        pRect(grid, 4, 10 + bob, 3, 5, shirtHi);
+        pRect(grid, 10, 10 + bob, 2, 6, shirtShade);
+
+        if (kind === "student" && dir === "down") {
+          // Maroon varsity stripe on student t-shirt
+          pRect(grid, 4, 13 + bob, 8, 1, PAL.cream);
+          pRect(grid, 4, 14 + bob, 8, 1, PAL.vermilion);
+        }
+        if (kind === "invig" && dir === "down") {
+          // White shirt collar + tie + clipboard!
+          pRect(grid, 6, 10 + bob, 4, 2, PAL.ivory);
+          pRect(grid, 7, 11 + bob, 2, 4, PAL.vermilion);
+          pRect(grid, 11, 12 + bob, 3, 4, PAL.teakL);
+          px(grid, 12, 13 + bob, PAL.cream);
+          px(grid, 12, 14 + bob, PAL.cream);
+        } else if (kind === "invig" && (dir === "left" || dir === "right")) {
+          const cx = dir === "left" ? 3 : 11;
+          pRect(grid, cx, 12 + bob, 2, 4, PAL.teakL);
+          px(grid, cx, 13 + bob, PAL.cream);
+        }
+        if (kind === "dad" && dir === "down") {
+          // Folded newspaper under arm & button placket!
+          pRect(grid, 7, 10 + bob, 1, 5, PAL.sand);
+          pRect(grid, 11, 12 + bob, 3, 4, PAL.ivory);
+          px(grid, 12, 13 + bob, PAL.teakD);
+          px(grid, 12, 14 + bob, PAL.steel);
+        }
+        if (kind === "uncle" && dir === "down") {
+          // Kurta placket & pocket square!
+          pRect(grid, 7, 10 + bob, 2, 4, PAL.vermilion);
+          px(grid, 5, 12 + bob, PAL.ivory);
+        }
+        if (kind === "friend" && dir === "down") {
+          // Sporty hoodie stripes + drawstrings!
+          pRect(grid, 4, 13 + bob, 8, 1, PAL.turmeric);
+          px(grid, 6, 11 + bob, PAL.ivory);
+          px(grid, 9, 11 + bob, PAL.ivory);
+        }
+
+        // Arms / poses
+        if (kind === "student" && pose === "stressed") {
+          // Hands up clutching head!
+          pRect(grid, 2, 5 + bob, 2, 5, skinM);
+          pRect(grid, 12, 5 + bob, 2, 5, skinM);
+          pRect(grid, 3, 9 + bob, 2, 3, shirtMain);
+          pRect(grid, 11, 9 + bob, 2, 3, shirtMain);
+        } else if (kind === "student" && pose === "eating") {
+          // Right arm holding steel chai cup / plate
+          pRect(grid, 3, 11 + bob, 2, 4, skinM);
+          pRect(grid, 11, 11 + bob, 2, 3, skinM);
+          pRect(grid, 10, 12 + bob, 4, 3, PAL.mist);
+          px(grid, 11, 12 + bob, PAL.terracotta); // chai surface
+        } else if (kind === "student" && pose === "studying") {
+          // Arms forward over desk writing
+          pRect(grid, 3, 12 + bob, 2, 3, skinM);
+          pRect(grid, 11, 12 + bob, 2, 3, skinM);
+          px(grid, 12, 14 + bob, PAL.turmeric); // pen!
+        } else if (dir === "down" || dir === "up") {
+          pRect(grid, 2, 11 + bob + armSwing, 2, 4, shirtShade);
+          pRect(grid, 2, 14 + bob + armSwing, 2, 2, skinM);
+          pRect(grid, 12, 11 + bob - armSwing, 2, 4, shirtMain);
+          pRect(grid, 12, 14 + bob - armSwing, 2, 2, skinM);
+        } else {
+          // side arm swing
+          pRect(grid, 7 + armSwing, 11 + bob, 2, 3, shirtHi);
+          pRect(grid, 7 + armSwing, 14 + bob, 2, 2, skinM);
+        }
+
+        // Head
+        pRect(grid, 4, hy + 2, 8, 6, skinM);
+        pRect(grid, 5, hy + 2, 5, 2, skinL);
+        pRect(grid, 4, hy + 7, 8, 1, skinD);
+        // Hair
+        pRect(grid, 4, hy, 8, 3, hairCol);
+        pRect(grid, 5, hy, 5, 1, hairHi);
+        if (kind === "student") {
+          // Messy hair tuft!
+          px(grid, 6, hy - 1 < 1 ? 1 : hy, hairHi);
+          px(grid, 8, hy, hairCol);
+          px(grid, 10, hy, hairCol);
+        } else if (kind === "friend") {
+          // Cool backwards marigold/turmeric cap!
+          pRect(grid, 4, hy, 8, 2, PAL.turmeric);
+          pRect(grid, 5, hy, 6, 1, PAL.ivory);
+          pRect(grid, 11, hy + 1, 2, 1, PAL.vermilion);
+        }
+        if (dir === "up") {
+          pRect(grid, 4, hy + 2, 8, 5, hairCol);
+        } else if (dir === "down") {
+          px(grid, 4, hy + 3, hairCol); px(grid, 11, hy + 3, hairCol);
+          if (kind === "student" && pose === "stressed") {
+            // Wide panicked eyes + open mouth + sweat drop
+            px(grid, 5, hy + 5, PAL.ivory); px(grid, 6, hy + 5, PAL.ink);
+            px(grid, 9, hy + 5, PAL.ink); px(grid, 10, hy + 5, PAL.ivory);
+            pRect(grid, 7, hy + 6, 2, 2, PAL.maroon);
+            px(grid, 12, hy + 3, PAL.mist); // sweat!
+          } else {
+            px(grid, 5, hy + 5, PAL.ink); px(grid, 10, hy + 5, PAL.ink);
+          if (kind === "invig" || kind === "dad") {
+            // Spectacles + stern moustache!
+            pRect(grid, 4, hy + 4, 4, 1, PAL.mist);
+            pRect(grid, 8, hy + 4, 4, 1, PAL.mist);
+            px(grid, 7, hy + 5, PAL.mist);
+            pRect(grid, 6, hy + 6, 4, 1, PAL.espresso); // moustache
+          } else if (kind === "uncle") {
+            pRect(grid, 6, hy + 6, 4, 1, PAL.espresso); // jolly uncle moustache
+            px(grid, 7, hy + 7, PAL.maroon);
+          } else if (pose === "eating") {
+            px(grid, 7, hy + 7, PAL.maroon); px(grid, 8, hy + 7, PAL.terracotta);
+          } else {
+            px(grid, 7, hy + 7, PAL.teakM); px(grid, 8, hy + 7, PAL.teakM);
+          }
+          }
+        } else {
+          const flip = dir === "left";
+          pRect(grid, flip ? 9 : 4, hy + 2, 3, 4, hairCol);
+          px(grid, flip ? 5 : 10, hy + 5, PAL.ink);
+          if (kind === "invig" || kind === "dad") {
+            px(grid, flip ? 4 : 11, hy + 5, PAL.mist);
+            px(grid, flip ? 5 : 10, hy + 6, PAL.espresso);
+          } else if (kind === "uncle") {
+            px(grid, flip ? 5 : 10, hy + 6, PAL.espresso);
+          }
+        }
+      }
+
+      const result = finalizeSprite(grid);
+      spriteCache.set(key, result);
+      return result;
+    }
+
+    // =========================================================================
+    // 5. WORLD LAYOUT, STATIONS, COLLIDERS & GAME STATE
+    // =========================================================================
+    // Cutaway Indian Home: Bedroom (6..112) | Hall (118..214) | Kitchen (220..314)
+    const HOME_WALLS = [
+      // Outer boundary walls
+      { x: 0, y: 0, w: 320, h: 46 },    // back wall
+      { x: 0, y: 186, w: 320, h: 12 },  // front cutaway cap
+      { x: 0, y: 0, w: 6, h: 196 },     // left wall
+      { x: 314, y: 0, w: 6, h: 196 },   // right wall
+      // Bedroom <-> Hall divider wall (doorway gap y=94..136)
+      { x: 112, y: 46, w: 6, h: 48 },
+      { x: 112, y: 136, w: 6, h: 52 },
+      // Hall <-> Kitchen divider wall (doorway gap y=94..136)
+      { x: 214, y: 46, w: 6, h: 48 },
+      { x: 214, y: 136, w: 6, h: 52 },
+      // Solid furniture footprints
+      { x: 12, y: 50, w: 42, h: 46 },   // Bed
+      { x: 62, y: 46, w: 44, h: 24 },   // Study desk
+      { x: 14, y: 138, w: 34, h: 24 },  // Laptop table
+      { x: 134, y: 122, w: 64, h: 26 }, // Sofa
+      { x: 224, y: 46, w: 28, h: 28 },  // Fridge base
+      { x: 256, y: 46, w: 54, h: 22 },  // Stove counter
+      { x: 248, y: 130, w: 44, h: 22 }, // Kitchen tiffin table
+    ];
+
+    const STATIONS = [
+      { id: "bed",    label: "SLEEP",  key: "E", x: 56, y: 80,  rx: 20, ry: 22, standX: 62, standY: 88,  room: "BEDROOM" },
+      { id: "desk",   label: "STUDY",  key: "E", x: 84, y: 74,  rx: 24, ry: 18, standX: 84, standY: 80,  room: "BEDROOM" },
+      { id: "laptop", label: "LAPTOP", key: "E", x: 32, y: 132, rx: 24, ry: 20, standX: 32, standY: 126, room: "BEDROOM" },
+      { id: "sofa",   label: "CHILL",  key: "E", x: 166, y: 114,rx: 34, ry: 18, standX: 166, standY: 110, room: "HALL" },
+      { id: "door",   label: "AIR",    key: "E", x: 165, y: 52, rx: 20, ry: 16, standX: 165, standY: 56, room: "HALL" },
+      { id: "fridge", label: "SNACK",  key: "E", x: 238, y: 78, rx: 20, ry: 18, standX: 238, standY: 82, room: "KITCHEN" },
+      { id: "stove",  label: "CHAI",   key: "E", x: 284, y: 72, rx: 24, ry: 18, standX: 284, standY: 78, room: "KITCHEN" },
+    ];
+
+    const EXAM_QUESTIONS = [
+      {
+        q: "If 2x + 6 = 20, what is x?",
+        opts: ["x = 7", "x = 13", "x = 6", "Pass me the chit"],
+        correct: 0,
+      },
+      {
+        q: "Powerhouse of the cell is?",
+        opts: ["Mitochondria", "Chai Kettle", "Ribosome", "Cytoplasm"],
+        correct: 0,
+      },
+      {
+        q: "Capital of India is?",
+        opts: ["Mumbai", "New Delhi", "Kolkata", "Pune"],
+        correct: 1,
+      },
+      {
+        q: "Water boils at (sea level)?",
+        opts: ["50 deg C", "85 deg C", "100 deg C", "When Mom shouts"],
+        correct: 2,
+      },
+      {
+        q: "Value of sin(90 deg) is?",
+        opts: ["0", "0.5", "1", "Infinity"],
+        correct: 2,
+      },
+      {
+        q: "12 x 8 equals?",
+        opts: ["86", "96", "106", "88"],
+        correct: 1,
+      },
+    ];
+
+    // Game State
+    const state = {
+      mode: "title", // title | home | transition | exam | end
+      paused: false,
+      day: 1,
+      // Minutes since 00:00; start Day 1 at 4:00 PM (960). Exam begins Day 3 at 09:00 AM (540).
+      minute: 960,
+      prep: 18,
+      energy: 85,
+      stress: 12,
+      examTimeLeft: 42,
+      examProgress: 0,
+      examBonus: 0,
+      quizAsked: [false, false, false],
+      quizQueue: [],
+      caughtCount: 0,
+      caughtCooldown: 0,
+      chaiCooldown: 0,
+      snackCooldown: 0,
+      momBonusCooldown: 0,
+      transitionT: 0,
+      fanAngle: 0,
+      animT: 0,
+      lastStepT: 0,
+      statusText: "Walk to the Study Desk, Bed, Laptop, Sofa, Fridge, or Stove.",
+      activeAction: null, // null | 'studying' | 'sleeping' | 'eating' | 'laptop' | 'sofa' | 'door'
+      actionTimer: 0,
+      autoTarget: null, // {x,y,stationId}
+      floats: [],     // {x,y,text,color,life,maxLife}
+      particles: [],  // {x,y,vx,vy,color,life,size}
+      speech: null,   // {who,text,x,y,life}
+      player: {
+        x: 84, y: 106,
+        dir: "down",
+        frame: 0,
+        frameT: 0,
+        moving: false,
+        pose: "idle",
+      },
+      mom: {
+        x: 268, y: 104,
+        dir: "left",
+        frame: 0,
+        frameT: 0,
+        state: "kitchen", // kitchen | patrol | scold | praise | returning
+        timer: 5,
+        path: [],
+        spoke: false,
+      },
+      dad: {
+        active: false,
+        x: 165, y: 58,
+        dir: "down",
+        frame: 0,
+        frameT: 0,
+        state: "hall", // hall | patrol
+        timer: 4,
+        path: [],
+        spoke: false,
+      },
+      relatives: {
+        active: false,
+        quietTimer: 0, // >0 means calmed down after Chai or Namaste
+        chatterTimer: 3.5,
+        uncle: { x: 136, y: 106, dir: "right", frame: 0, frameT: 0, targetX: 136, targetY: 106, timer: 3 },
+        auntie: { x: 192, y: 106, dir: "left", frame: 0, frameT: 0, targetX: 192, targetY: 106, timer: 4 },
+      },
+      friend: {
+        active: false,
+        phase: "idle", // idle | window | chase
+        x: 165, y: 58,
+        dir: "down",
+        frame: 0,
+        frameT: 0,
+        spawnTimer: 10,
+        windowTimer: 0,
+        windowDangerT: 0,
+        patience: 0,
+        yellT: 0,
+        path: [],
+        repathT: 0,
+      },
+      bhatkofyiT: 0,
+      bhatkofyiCount: 0,
+      invig: {
+        x: 160, y: 80,
+        dir: "down",
+        frame: 0,
+        frameT: 0,
+        pathIdx: 0,
+        pauseT: 0,
+        alertT: 0,
+      },
+      ending: null,
+      timesCaughtByMom: 0,
+      timesCaughtByDad: 0,
+      chaisMade: 0,
+      studiedSeconds: 0,
+      sleptSeconds: 0,
+      peeks: 0,
+      cheatsUsed: 0,
+      quizCorrect: 0,
+      quizTotal: 0,
+      midGamesDone: { grocery: false, tools: false },
+      midGamesWon: 0,
+      midIntro: null, // "grocery" | "tools" | null
+      midResult: null,
+      midShake: 0,
+      grocery: {
+        timeLeft: 28,
+        maxTime: 28,
+        order: [],
+        nextIdx: 0,
+        slots: [],
+        cursor: 0,
+        mistakes: 0,
+        maxMistakes: 4,
+        shuffleFlash: 0,
+        picksSinceShuffle: 0,
+        hitFlash: -1,
+        hitFlashCol: null,
+        hitFlashT: 0,
+      },
+      tools: {
+        round: 0,
+        totalRounds: 9,
+        hearts: 3,
+        maxHearts: 3,
+        currentTool: null,
+        currentCue: "",
+        patience: 3.9,
+        maxPatience: 3.9,
+        slots: [],
+        cursor: 0,
+        shuffledOnce: false,
+        shuffleFlash: 0,
+        hitFlash: -1,
+        hitFlashCol: null,
+        hitFlashT: 0,
+      },
+    };
+
+    const INVIG_WAYPOINTS = [
+      { x: 160, y: 80, dir: "down" },
+      { x: 96,  y: 80, dir: "down" },
+      { x: 96,  y: 122, dir: "right" },
+      { x: 224, y: 122, dir: "left" },
+      { x: 224, y: 158, dir: "left" },
+      { x: 96,  y: 158, dir: "right" },
+      { x: 96,  y: 80, dir: "right" },
+      { x: 224, y: 80, dir: "down" },
+    ];
+
+    // =========================================================================
+    // 6. INPUT HANDLING (Keyboard + Tap/Click + Mobile D-Pad)
+    // =========================================================================
+    const keys = {};
+    const touchDir = { up: false, down: false, left: false, right: false };
+
+    window.addEventListener("keydown", (e) => {
+      const k = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
+        e.preventDefault();
+      }
+      if (e.repeat && (k === "e" || k === " " || k === "enter" || k === "c" || k === "x" || k === "p" || k === "escape")) return;
+      keys[k] = true;
+
+      if (k === "p" || k === "escape") {
+        if (document.getElementById("cheatOverlay").classList.contains("hidden") === false) {
+          closeCheatMenu();
+          return;
+        }
+        if (state.mode === "home" || state.mode === "exam" || state.mode === "mid_grocery" || state.mode === "mid_tools") togglePause();
+        return;
+      }
+      if (state.paused) return;
+
+      if (state.mode === "title" && (k === " " || k === "enter")) {
+        startGame(false);
+        return;
+      }
+      if (state.mode === "mid_intro" && (k === " " || k === "enter")) {
+        beginActiveMidGame();
+        return;
+      }
+      if (state.mode === "mid_result" && (k === " " || k === "enter")) {
+        finishMidGameAndResume();
+        return;
+      }
+      if (state.mode === "mid_grocery") {
+        handleMidGridKey(k, 4, 8, (idx) => pickGrocerySlot(idx));
+        return;
+      }
+      if (state.mode === "mid_tools") {
+        handleMidGridKey(k, 3, 6, (idx) => pickToolSlot(idx));
+        return;
+      }
+      if (state.mode === "home" && (k === "e" || k === " " || k === "enter")) {
+        triggerHomeInteract();
+      } else if (state.mode === "exam") {
+        if (k === " " || k === "e" || k === "enter") doExamWrite();
+        if (k === "c") doExamPeek();
+        if (k === "x") openCheatMenu();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    window.addEventListener("blur", () => {
+      for (const k in keys) keys[k] = false;
+      touchDir.up = touchDir.down = touchDir.left = touchDir.right = false;
+    });
+
+    // Mobile D-pad
+    document.querySelectorAll("[data-dir]").forEach((btn) => {
+      const d = btn.getAttribute("data-dir");
+      const set = (on) => {
+        touchDir[d] = on;
+        btn.classList.toggle("pressed", on);
+        if (on) {
+          ensureAudio();
+          if (!state.paused && state.mode === "mid_grocery") {
+            const map = { left: "arrowleft", right: "arrowright", up: "arrowup", down: "arrowdown" };
+            handleMidGridKey(map[d], 4, 8, (idx) => pickGrocerySlot(idx));
+          } else if (!state.paused && state.mode === "mid_tools") {
+            const map = { left: "arrowleft", right: "arrowright", up: "arrowup", down: "arrowdown" };
+            handleMidGridKey(map[d], 3, 6, (idx) => pickToolSlot(idx));
+          }
+        }
+      };
+      btn.addEventListener("pointerdown", (e) => { e.preventDefault(); set(true); });
+      btn.addEventListener("pointerup", () => set(false));
+      btn.addEventListener("pointerleave", () => set(false));
+      btn.addEventListener("pointercancel", () => set(false));
+    });
+
+    document.getElementById("btnActTouch").addEventListener("click", () => {
+      ensureAudio();
+      if (state.paused) return;
+      if (state.mode === "home") triggerHomeInteract();
+      else if (state.mode === "exam") doExamWrite();
+      else if (state.mode === "mid_grocery") pickGrocerySlot(state.grocery.cursor);
+      else if (state.mode === "mid_tools") pickToolSlot(state.tools.cursor);
+    });
+
+    document.getElementById("btnPeekTouch").addEventListener("click", () => {
+      ensureAudio();
+      if (!state.paused && state.mode === "exam") doExamPeek();
+    });
+
+    document.getElementById("btnCheatTouch").addEventListener("click", () => {
+      ensureAudio();
+      if (!state.paused && state.mode === "exam") openCheatMenu();
+    });
+
+    document.getElementById("btnExamWriteBar").addEventListener("click", () => {
+      ensureAudio();
+      if (!state.paused && state.mode === "exam") doExamWrite();
+    });
+    document.getElementById("btnExamPeekBar").addEventListener("click", () => {
+      ensureAudio();
+      if (!state.paused && state.mode === "exam") doExamPeek();
+    });
+    document.getElementById("btnExamCheatBar").addEventListener("click", () => {
+      ensureAudio();
+      if (!state.paused && state.mode === "exam") openCheatMenu();
+    });
+    document.getElementById("btnCheatChit").addEventListener("click", () => {
+      ensureAudio();
+      executeCheat("chit");
+    });
+    document.getElementById("btnCheatWhisper").addEventListener("click", () => {
+      ensureAudio();
+      executeCheat("whisper");
+    });
+    document.getElementById("btnCheatCancel").addEventListener("click", () => {
+      closeCheatMenu();
+    });
+
+    // Click / Tap directly on canvas to walk & interact (or write in exam!)
+    canvas.addEventListener("pointerdown", (e) => {
+      ensureAudio();
+      if (state.paused) return;
+      const r = canvas.getBoundingClientRect();
+      const mx = ((e.clientX - r.left) / r.width) * W;
+      const my = ((e.clientY - r.top) / r.height) * H;
+
+      if (state.mode === "exam") {
+        doExamWrite();
+        return;
+      }
+      if (state.mode === "mid_grocery") {
+        const idx = hitGrocerySlot(mx, my);
+        if (idx >= 0) {
+          state.grocery.cursor = idx;
+          pickGrocerySlot(idx);
+        }
+        return;
+      }
+      if (state.mode === "mid_tools") {
+        const idx = hitToolSlot(mx, my);
+        if (idx >= 0) {
+          state.tools.cursor = idx;
+          pickToolSlot(idx);
+        }
+        return;
+      }
+      if (state.mode !== "home") return;
+
+      // Always cleanly exit bed/action before walking to a new spot
+      exitCurrentAction();
+      let clickedStation = null;
+      for (const st of STATIONS) {
+        if (Math.abs(mx - st.x) <= st.rx + 6 && Math.abs(my - st.y) <= st.ry + 8) {
+          clickedStation = st;
+          break;
+        }
+      }
+      if (clickedStation) {
+        state.autoTarget = { x: clickedStation.standX, y: clickedStation.standY, stationId: clickedStation.id };
+      } else {
+        state.autoTarget = { x: Math.max(16, Math.min(304, mx)), y: Math.max(54, Math.min(176, my)), stationId: null };
+      }
+    });
+
+    // Top bar buttons
+    document.getElementById("btnStart").addEventListener("click", () => { ensureAudio(); startGame(false); });
+    document.getElementById("btnStartExam").addEventListener("click", () => { ensureAudio(); startGame(true); });
+    document.getElementById("btnMidStart").addEventListener("click", () => { ensureAudio(); beginActiveMidGame(); });
+    document.getElementById("btnMidContinue").addEventListener("click", () => { ensureAudio(); finishMidGameAndResume(); });
+    document.getElementById("btnResume").addEventListener("click", () => togglePause(false));
+    document.getElementById("btnRestartPause").addEventListener("click", () => startGame(false));
+    document.getElementById("btnPlayAgain").addEventListener("click", () => { ensureAudio(); startGame(false); });
+
+    document.getElementById("btnSound").addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("btnSound").textContent = soundEnabled ? "SFX ON" : "SFX OFF";
+      if (soundEnabled) { ensureAudio(); sfx.chai(); }
+    });
+
+    document.getElementById("btnPause").addEventListener("click", () => {
+      if (state.mode === "home" || state.mode === "exam") togglePause();
+    });
+
+    // =========================================================================
+    // 7. HELPER MATH, COLLISION & FX
+    // =========================================================================
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    function hitsWall(cx, cy) {
+      const hw = 5, hh = 3; // feet bounding box
+      for (const b of HOME_WALLS) {
+        if (cx + hw > b.x && cx - hw < b.x + b.w && cy + hh > b.y && cy - hh < b.y + b.h) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function moveWithSlide(ent, dx, dy) {
+      if (!hitsWall(ent.x + dx, ent.y)) ent.x += dx;
+      if (!hitsWall(ent.x, ent.y + dy)) ent.y += dy;
+    }
+
+    function nearestStation() {
+      let best = null, bestD = 9999;
+      for (const st of STATIONS) {
+        const dx = state.player.x - st.standX;
+        const dy = state.player.y - st.standY;
+        const d = Math.hypot(dx, dy);
+        if (d < 25 && d < bestD) {
+          bestD = d;
+          best = st;
+        }
+      }
+      return best;
+    }
+
+    function addFloat(x, y, text, color = PAL.ivory, maxLife = 1.25) {
+      state.floats.push({ x, y, text, color, life: maxLife, maxLife });
+    }
+
+    function showSpeech(who, text, x, y, dur = 2.6) {
+      state.speech = { who, text, x, y, life: dur };
+    }
+
+    function spawnSteam(x, y, count = 1, color = PAL.ivory) {
+      for (let i = 0; i < count; i++) {
+        state.particles.push({
+          x: x + (Math.random() - 0.5) * 6,
+          y: y + (Math.random() - 0.5) * 2,
+          vx: (Math.random() - 0.5) * 6,
+          vy: -12 - Math.random() * 10,
+          color,
+          life: 0.7 + Math.random() * 0.6,
+          size: Math.random() > 0.45 ? 2 : 1,
+        });
+      }
+    }
+
+    function setStatus(msg) {
+      state.statusText = msg;
+      document.getElementById("statusMsg").textContent = msg;
+    }
+
+    function formatClock() {
+      if (state.mode === "exam") {
+        const s = Math.max(0, Math.ceil(state.examTimeLeft));
+        return `EXAM · 00:${String(s).padStart(2, "0")}`;
+      }
+      const m = Math.floor(state.minute) % 1440;
+      const h24 = Math.floor(m / 60);
+      const mm = Math.floor(m % 60);
+      const ampm = h24 >= 12 ? "PM" : "AM";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return `D${state.day} · ${String(h12).padStart(2, "0")}:${String(Math.floor(mm / 5) * 5).padStart(2, "0")} ${ampm}`;
+    }
+
+    // Time-of-day lighting factor (0 = sunny day, 0.5 = golden evening, 1 = deep cozy night)
+    function lightingPhase() {
+      if (state.mode === "exam") return { evening: 0.08, night: 0, lampOn: false, sky: "morning" };
+      const hr = (state.minute % 1440) / 60;
+      if (hr >= 7 && hr < 16.5) return { evening: 0, night: 0, lampOn: false, sky: "day" };
+      if (hr >= 16.5 && hr < 19.5) {
+        const t = (hr - 16.5) / 3;
+        return { evening: Math.sin(t * Math.PI) * 0.9, night: t * 0.45, lampOn: t > 0.35, sky: "evening" };
+      }
+      if (hr >= 19.5 || hr < 5.5) {
+        return { evening: 0.15, night: 0.72, lampOn: true, sky: "night" };
+      }
+      // dawn 5.5..7
+      const t = (hr - 5.5) / 1.5;
+      return { evening: (1 - t) * 0.7, night: (1 - t) * 0.4, lampOn: t < 0.4, sky: "evening" };
+    }
+
+    // =========================================================================
+    // 8. GAME FLOW, ACTIONS, MOM AI & EXAM HALL
+    // =========================================================================
+    function startGame(jumpExam = false) {
+      state.mode = jumpExam ? "exam" : "home";
+      state.paused = false;
+      state.day = jumpExam ? 3 : 1;
+      state.minute = jumpExam ? 540 : 960; // Day 1 4:00 PM
+      state.prep = jumpExam ? 68 : 12;
+      state.energy = jumpExam ? 78 : 76;
+      state.stress = jumpExam ? 22 : 18;
+      state.examTimeLeft = 42;
+      state.examProgress = 0;
+      state.examBonus = 0;
+      state.quizAsked = [false, false, false];
+      state.quizQueue = [...EXAM_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 3);
+      state.caughtCount = 0;
+      state.caughtCooldown = 0;
+      state.chaiCooldown = 0;
+      state.snackCooldown = 0;
+      state.momBonusCooldown = 0;
+      state.activeAction = null;
+      state.actionTimer = 0;
+      state.autoTarget = null;
+      state.floats = [];
+      state.particles = [];
+      state.speech = null;
+      state.ending = null;
+      state.timesCaughtByMom = 0;
+      state.timesCaughtByDad = 0;
+      state.bhatkofyiT = 0;
+      state.bhatkofyiCount = 0;
+      state.chaisMade = 0;
+      state.studiedSeconds = 0;
+      state.sleptSeconds = 0;
+      state.peeks = 0;
+      state.cheatsUsed = 0;
+      state.quizCorrect = 0;
+      state.quizTotal = 0;
+      state.midGamesDone = { grocery: false, tools: false };
+      state.midGamesWon = 0;
+      state.midIntro = null;
+      state.midResult = null;
+      state.midShake = 0;
+
+      state.player = { x: 84, y: 106, dir: "down", frame: 0, frameT: 0, moving: false, pose: "idle" };
+      state.mom = { x: 268, y: 104, dir: "left", frame: 0, frameT: 0, state: "kitchen", timer: 4, path: [], spoke: false };
+      state.dad = { active: false, x: 165, y: 58, dir: "down", frame: 0, frameT: 0, state: "hall", timer: 3.5, path: [], spoke: false };
+      state.relatives = {
+        active: false,
+        quietTimer: 0,
+        chatterTimer: 2.8,
+        uncle: { x: 136, y: 106, dir: "right", frame: 0, frameT: 0, targetX: 136, targetY: 106, timer: 2.5 },
+        auntie: { x: 192, y: 106, dir: "left", frame: 0, frameT: 0, targetX: 192, targetY: 106, timer: 3.2 },
+      };
+      state.friend = {
+        active: false,
+        phase: "idle",
+        x: 165, y: 58,
+        dir: "down",
+        frame: 0,
+        frameT: 0,
+        spawnTimer: 9,
+        windowTimer: 0,
+        windowDangerT: 0,
+        patience: 0,
+        yellT: 0,
+        path: [],
+        repathT: 0,
+      };
+      state.invig = { x: 160, y: 80, dir: "down", frame: 0, frameT: 0, pathIdx: 0, pauseT: 0, alertT: 0 };
+
+      document.getElementById("titleOverlay").classList.add("hidden");
+      document.getElementById("pauseOverlay").classList.add("hidden");
+      document.getElementById("quizOverlay").classList.add("hidden");
+      document.getElementById("cheatOverlay").classList.add("hidden");
+      document.getElementById("midGameOverlay").classList.add("hidden");
+      document.getElementById("midResultOverlay").classList.add("hidden");
+      document.getElementById("endOverlay").classList.add("hidden");
+
+      syncTouchLabels();
+      if (jumpExam) {
+        sfx.bell();
+        setStatus("BOARD EXAM! WRITE (Space), PEEK (C), or risk CHEAT (X)!");
+        showSpeech("invig", "SILENCE! START!", 160, 56, 2.2);
+      } else {
+        sfx.chai();
+        setStatus("Hard Mode Home! Watch for Mom, Dad, Guests & your Friend trying to take you to Bhatkofyi!");
+        showSpeech("mom", "VEDANT! PADHAI KARO!", 268, 86, 2.6);
+      }
+      updateHUD();
+    }
+
+    function togglePause(force) {
+      if (state.mode !== "home" && state.mode !== "exam" && state.mode !== "mid_grocery" && state.mode !== "mid_tools") return;
+      state.paused = typeof force === "boolean" ? force : !state.paused;
+      document.getElementById("pauseOverlay").classList.toggle("hidden", !state.paused);
+    }
+
+    function syncTouchLabels() {
+      const actBtn = document.getElementById("btnActTouch");
+      const peekBtn = document.getElementById("btnPeekTouch");
+      const cheatBtn = document.getElementById("btnCheatTouch");
+      const examBar = document.getElementById("examActionBar");
+      const hintEl = document.getElementById("statusHint");
+      if (state.mode === "exam") {
+        actBtn.textContent = "WRITE";
+        peekBtn.style.display = "block";
+        cheatBtn.style.display = "block";
+        if (examBar) examBar.style.display = "flex";
+        if (hintEl) hintEl.style.display = "none";
+      } else if (state.mode === "mid_grocery") {
+        actBtn.textContent = "PICK";
+        peekBtn.style.display = "none";
+        cheatBtn.style.display = "none";
+        if (examBar) examBar.style.display = "none";
+        if (hintEl) {
+          hintEl.style.display = "";
+          hintEl.textContent = "TAP ITEM · ARROWS + SPACE · 1-8";
+        }
+      } else if (state.mode === "mid_tools") {
+        actBtn.textContent = "HAND";
+        peekBtn.style.display = "none";
+        cheatBtn.style.display = "none";
+        if (examBar) examBar.style.display = "none";
+        if (hintEl) {
+          hintEl.style.display = "";
+          hintEl.textContent = "TAP TOOL · ARROWS + SPACE · 1-6";
+        }
+      } else {
+        actBtn.textContent = "ACT";
+        peekBtn.style.display = "none";
+        cheatBtn.style.display = "none";
+        if (examBar) examBar.style.display = "none";
+        if (hintEl) {
+          hintEl.style.display = "";
+          hintEl.textContent = "WASD / ARROWS · SPACE TO ACT";
+        }
+      }
+    }
+
+    // Safely exit bed or any continuous station so player NEVER gets stuck inside furniture!
+    function exitCurrentAction() {
+      const wasSleeping = state.activeAction === "sleeping";
+      state.activeAction = null;
+      if (wasSleeping || hitsWall(state.player.x, state.player.y)) {
+        state.player.x = 62;
+        state.player.y = 88;
+        state.player.dir = "right";
+      }
+      state.player.pose = state.stress >= 78 ? "stressed" : "idle";
+    }
+
+    function triggerHomeInteract() {
+      if (state.activeAction) {
+        exitCurrentAction();
+        setStatus("Got up! Choose your next spot.");
+        return;
+      }
+      // Check if player is near noisy relatives to politely greet them!
+      if (state.relatives.active) {
+        const du = Math.hypot(state.player.x - state.relatives.uncle.x, state.player.y - state.relatives.uncle.y);
+        const da = Math.hypot(state.player.x - state.relatives.auntie.x, state.player.y - state.relatives.auntie.y);
+        if (du < 28 || da < 28) {
+          state.relatives.quietTimer = 12;
+          state.stress = clamp(state.stress - 6, 0, 100);
+          showSpeech("student", "NAMASTE UNCLE AUNTIE!", state.player.x, state.player.y - 18, 2.0);
+          addFloat(state.player.x, state.player.y - 24, "QUIET! 12S", PAL.sage, 1.3);
+          setStatus("Polite Namaste! Relatives are quiet for 12s — go study fast!");
+          sfx.praise();
+          return;
+        }
+      }
+      const st = nearestStation();
+      if (!st) {
+        setStatus("Move closer to a bed, desk, laptop, sofa, fridge, or stove.");
+        return;
+      }
+      activateStation(st.id);
+    }
+
+    function activateStation(id) {
+      if (id === "desk") {
+        state.activeAction = "studying";
+        state.player.x = 84; state.player.y = 78;
+        state.player.dir = "up";
+        state.player.pose = "studying";
+        setStatus("Studying hard... (+PREP, -ENRG, +STRS) · Press ACT/Move to stop.");
+        addFloat(84, 58, "STUDYING!", PAL.turmeric);
+        sfx.study();
+      } else if (id === "bed") {
+        state.activeAction = "sleeping";
+        state.player.x = 34; state.player.y = 72;
+        state.player.pose = "sleeping";
+        setStatus("Power napping... (+ENRG, -STRS) · Hope Mom doesn't catch you!");
+        addFloat(36, 52, "ZZZ...", PAL.cream);
+        sfx.sleep();
+      } else if (id === "laptop") {
+        state.activeAction = "laptop";
+        state.player.x = 32; state.player.y = 128;
+        state.player.dir = "down";
+        state.player.pose = state.stress > 65 ? "stressed" : "idle";
+        setStatus("On the laptop... (-STRS, chance of One-Shot Notes — Mom hates it!)");
+        addFloat(32, 114, "SCROLLING", PAL.mist);
+        sfx.tick();
+      } else if (id === "sofa") {
+        state.activeAction = "sofa";
+        state.player.x = 166; state.player.y = 112;
+        state.player.dir = "down";
+        state.player.pose = "idle";
+        setStatus("Resting on the sofa... (-STRS slowly).");
+        addFloat(166, 96, "RELAX...", PAL.sage);
+        sfx.sleep();
+      } else if (id === "fridge") {
+        if (state.snackCooldown > 0) {
+          setStatus("Fridge is empty for now! Try making Chai on the stove.");
+          addFloat(238, 56, "WAIT!", PAL.sand);
+          return;
+        }
+        state.snackCooldown = 12;
+        state.energy = clamp(state.energy + 16, 0, 100);
+        state.stress = clamp(state.stress - 5, 0, 100);
+        state.player.pose = "eating";
+        state.activeAction = "eating";
+        state.actionTimer = 1.6;
+        addFloat(238, 54, "+16 ENRG", PAL.turmeric);
+        showSpeech("student", "YUM! THANDA!", state.player.x, state.player.y - 18, 1.5);
+        setStatus("Grabbed a cool snack from the fridge! (+16 ENRG, -5 STRS)");
+        sfx.snack();
+      } else if (id === "stove") {
+        if (state.chaiCooldown > 0) {
+          setStatus("Kettle is cooling... wait a few seconds before next chai.");
+          addFloat(284, 52, "HOT!", PAL.terracotta);
+          return;
+        }
+        state.chaiCooldown = 14;
+        state.chaisMade++;
+        state.energy = clamp(state.energy + 19, 0, 100);
+        state.stress = clamp(state.stress - 15, 0, 100);
+        state.player.pose = "eating";
+        state.activeAction = "eating";
+        state.actionTimer = 1.9;
+        spawnSteam(284, 48, 8, PAL.ivory);
+        if (state.relatives.active) {
+          state.relatives.quietTimer = 12;
+          addFloat(166, 94, "CHAI FOR GUESTS!", PAL.sage, 1.5);
+          setStatus("Served hot chai to relatives! Quiet for 12s (+19 ENRG, -15 STRS)");
+        } else {
+          addFloat(284, 48, "CHAI! -15 STRS", PAL.marigold);
+          setStatus("Brewed fresh masala chai! (+19 ENRG, -15 STRS)");
+        }
+        showSpeech("student", "AAH! MASALA CHAI!", state.player.x, state.player.y - 18, 1.7);
+        sfx.chai();
+      } else if (id === "door") {
+        state.stress = clamp(state.stress - 7, 0, 100);
+        addFloat(165, 36, "FRESH AIR", PAL.sage);
+        showSpeech("mom", "BAHAR MAT JAO!", 165, 52, 2.0);
+        setStatus("Peeked outside for fresh air (-7 STRS). Mom prefers you inside.");
+        sfx.praise();
+      }
+    }
+
+    // Mom waypoint routing through doorway y=114
+    function makeHomePath(fx, fy, tx, ty) {
+      const roomOf = (x) => x < 115 ? 0 : x < 217 ? 1 : 2;
+      const r1 = roomOf(fx), r2 = roomOf(tx);
+      const pts = [];
+      if (r1 !== r2) {
+        if (r1 === 2 && r2 === 0) {
+          pts.push({ x: 224, y: 114 }, { x: 204, y: 114 }, { x: 124, y: 114 }, { x: 102, y: 114 });
+        } else if (r1 === 2 && r2 === 1) {
+          pts.push({ x: 224, y: 114 }, { x: 204, y: 114 });
+        } else if (r1 === 1 && r2 === 2) {
+          pts.push({ x: 204, y: 114 }, { x: 224, y: 114 });
+        } else if (r1 === 1 && r2 === 0) {
+          pts.push({ x: 124, y: 114 }, { x: 102, y: 114 });
+        } else if (r1 === 0 && r2 === 2) {
+          pts.push({ x: 102, y: 114 }, { x: 124, y: 114 }, { x: 204, y: 114 }, { x: 224, y: 114 });
+        } else if (r1 === 0 && r2 === 1) {
+          pts.push({ x: 102, y: 114 }, { x: 124, y: 114 });
+        }
+      }
+      pts.push({ x: tx, y: ty });
+      return pts;
+    }
+
+    function updateMom(dt) {
+      const m = state.mom;
+      const speed = 34;
+
+      if (m.path.length > 0) {
+        const t = m.path[0];
+        const dx = t.x - m.x, dy = t.y - m.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 2.5) {
+          m.x = t.x; m.y = t.y;
+          m.path.shift();
+        } else {
+          m.x += (dx / dist) * speed * dt;
+          m.y += (dy / dist) * speed * dt;
+          if (Math.abs(dx) > Math.abs(dy)) m.dir = dx < 0 ? "left" : "right";
+          else m.dir = dy < 0 ? "up" : "down";
+          m.frameT += dt;
+          if (m.frameT > 0.14) { m.frameT = 0; m.frame = (m.frame + 1) % 4; }
+        }
+      } else {
+        m.frame = 0;
+        m.timer -= dt;
+
+        // If Mom arrives in bedroom doorway check what player is doing!
+        if (m.state === "patrol" && !m.spoke) {
+          m.spoke = true;
+          const hr = (state.minute % 1440) / 60;
+          if (state.activeAction === "laptop") {
+            state.timesCaughtByMom++;
+            state.stress = clamp(state.stress + 22, 0, 100);
+            state.activeAction = null;
+            state.player.pose = "stressed";
+            showSpeech("mom", "YOUTUBE BAND KARO!", m.x, m.y - 20, 2.8);
+            addFloat(state.player.x, state.player.y - 18, "+22 STRS!", PAL.vermilion);
+            setStatus("Busted by Mom on the laptop! (+22 STRS)");
+            sfx.scold();
+          } else if (state.activeAction === "sleeping" && hr >= 7.5 && hr < 22) {
+            state.timesCaughtByMom++;
+            state.stress = clamp(state.stress + 16, 0, 100);
+            exitCurrentAction();
+            state.player.pose = "stressed";
+            showSpeech("mom", "UTHO! EXAM HAI!", m.x, m.y - 20, 2.8);
+            addFloat(state.player.x, state.player.y - 18, "WOKE UP!", PAL.terracotta);
+            setStatus("Mom caught you napping in the daytime! (+16 STRS)");
+            sfx.scold();
+          } else if (state.activeAction === "studying") {
+            if (state.momBonusCooldown <= 0) {
+              state.momBonusCooldown = 16;
+              state.stress = clamp(state.stress - 8, 0, 100);
+              state.energy = clamp(state.energy + 6, 0, 100);
+              showSpeech("mom", "SHABAASH BETA!", m.x, m.y - 20, 2.5);
+              addFloat(state.player.x, state.player.y - 18, "-8 STRS +6 E", PAL.sage);
+              setStatus("Mom smiled seeing you study! (-8 STRS, +6 ENRG)");
+              sfx.praise();
+            }
+          } else if (state.energy < 30) {
+            showSpeech("mom", "CHAI PI LE BETA!", m.x, m.y - 20, 2.4);
+          } else {
+            const lines = ["SHARMA JI KA BETA!", "PHONE RAKH DO!", "TIME DEKHO!"];
+            showSpeech("mom", lines[Math.floor(Math.random() * lines.length)], m.x, m.y - 20, 2.4);
+          }
+          m.timer = 2.0;
+        }
+
+        if (m.timer <= 0) {
+          if (m.state === "kitchen") {
+            m.state = "patrol";
+            m.spoke = false;
+            m.path = makeHomePath(m.x, m.y, 92, 104);
+            m.timer = 0.8;
+          } else if (m.state === "patrol") {
+            m.state = "hall";
+            m.path = makeHomePath(m.x, m.y, 178, 92);
+            m.timer = 1.8;
+          } else {
+            m.state = "kitchen";
+            m.path = makeHomePath(m.x, m.y, 268, 104);
+            m.timer = 3.5 + Math.random() * 3;
+          }
+        }
+      }
+    }
+
+    // === DAD AI (Arrives Day 2 Morning — Tougher Patrol!) ===
+    function updateDad(dt) {
+      const d = state.dad;
+      if (!d.active) return;
+      const spd = 38;
+      if (d.path.length > 0) {
+        const t = d.path[0];
+        const dx = t.x - d.x, dy = t.y - d.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 2.5) {
+          d.x = t.x; d.y = t.y;
+          d.path.shift();
+        } else {
+          d.x += (dx / dist) * spd * dt;
+          d.y += (dy / dist) * spd * dt;
+          if (Math.abs(dx) > Math.abs(dy)) d.dir = dx < 0 ? "left" : "right";
+          else d.dir = dy < 0 ? "up" : "down";
+          d.frameT += dt;
+          if (d.frameT > 0.14) { d.frameT = 0; d.frame = (d.frame + 1) % 4; }
+        }
+      } else {
+        d.frame = 0;
+        d.timer -= dt;
+        if (d.state === "patrol" && !d.spoke) {
+          d.spoke = true;
+          if (state.activeAction === "laptop" || state.activeAction === "sofa") {
+            state.timesCaughtByDad++;
+            state.stress = clamp(state.stress + 20, 0, 100);
+            exitCurrentAction();
+            state.player.pose = "stressed";
+            showSpeech("dad", "KITNA PADHA? NO TV!", d.x, d.y - 20, 2.7);
+            addFloat(state.player.x, state.player.y - 18, "+20 STRS!", PAL.vermilion);
+            setStatus("Dad caught you slacking! (+20 STRS)");
+            sfx.scold();
+          } else if (state.activeAction === "sleeping" && ((state.minute % 1440) / 60) >= 6.5 && ((state.minute % 1440) / 60) < 22.5) {
+            state.timesCaughtByDad++;
+            state.stress = clamp(state.stress + 18, 0, 100);
+            exitCurrentAction();
+            state.player.pose = "stressed";
+            showSpeech("dad", "PAPA KE SAMNE NEEND?!", d.x, d.y - 20, 2.7);
+            addFloat(state.player.x, state.player.y - 18, "WOKE UP!", PAL.terracotta);
+            setStatus("Dad woke you up! (+18 STRS)");
+            sfx.scold();
+          } else if (state.activeAction === "studying") {
+            state.prep = clamp(state.prep + 3, 0, 100);
+            showSpeech("dad", "GOOD! MATHS REVISE!", d.x, d.y - 20, 2.4);
+            addFloat(state.player.x, state.player.y - 18, "+3 PREP!", PAL.turmeric);
+            setStatus("Dad nodded proudly! (+3 PREP boost)");
+            sfx.praise();
+          } else {
+            showSpeech("dad", "KAL EXAM HAI BETA!", d.x, d.y - 20, 2.2);
+          }
+          d.timer = 2.0;
+        }
+        if (d.timer <= 0) {
+          if (d.state === "hall") {
+            d.state = "patrol";
+            d.spoke = false;
+            d.path = makeHomePath(d.x, d.y, 96, 86);
+            d.timer = 0.8;
+          } else {
+            d.state = "hall";
+            d.path = makeHomePath(d.x, d.y, 166, 72);
+            d.timer = 4.2 + Math.random() * 2.5;
+          }
+        }
+      }
+    }
+
+    // === RELATIVES AI (Arrive Day 2 Afternoon — Day Before Exams!) ===
+    function updateRelatives(dt) {
+      const rel = state.relatives;
+      if (!rel.active) return;
+      rel.quietTimer = Math.max(0, rel.quietTimer - dt);
+
+      const moveNpc = (n, minX, maxX) => {
+        const dx = n.targetX - n.x, dy = n.targetY - n.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 2) {
+          n.frame = 0;
+          n.timer -= dt;
+          if (n.timer <= 0) {
+            n.targetX = minX + Math.random() * (maxX - minX);
+            n.targetY = 82 + Math.random() * 30;
+            n.timer = 1.8 + Math.random() * 2.0;
+          }
+        } else {
+          n.x += (dx / d) * 24 * dt;
+          n.y += (dy / d) * 24 * dt;
+          n.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+          n.frameT += dt;
+          if (n.frameT > 0.18) { n.frameT = 0; n.frame = (n.frame + 1) % 4; }
+        }
+      };
+      moveNpc(rel.uncle, 122, 162);
+      moveNpc(rel.auntie, 168, 206);
+
+      if (rel.quietTimer <= 0) {
+        rel.chatterTimer -= dt;
+        if (rel.chatterTimer <= 0) {
+          rel.chatterTimer = 3.8 + Math.random() * 1.8;
+          const lines = [
+            "KITNE PERCENT AAYENGE?",
+            "SHARMA JI KA 98%!",
+            "ENGINEER BANOGE?",
+            "THODI CHAI PILAO!",
+            "ISKE BAAD KYA?",
+          ];
+          const speaker = Math.random() > 0.5 ? rel.uncle : rel.auntie;
+          showSpeech("mom", lines[Math.floor(Math.random() * lines.length)], speaker.x, speaker.y - 20, 2.3);
+          state.stress = clamp(state.stress + 6, 0, 100);
+          addFloat(speaker.x, speaker.y - 26, "NOISE!", PAL.marigold, 1.0);
+          sfx.tick();
+        }
+      }
+    }
+
+    // === BEST FRIEND AI (Peeks through bedroom window first, then rushes in!) ===
+    function updateFriend(dt) {
+      const f = state.friend;
+
+      if (!f.active) {
+        f.spawnTimer -= dt;
+        if (f.spawnTimer <= 0) {
+          f.active = true;
+          f.phase = "window";
+          f.windowTimer = 4.2;
+          f.windowDangerT = 0;
+          f.yellT = 1.6;
+          showSpeech("friend", "PSST! KHIDKI PE!", 32, 32, 2.4);
+          addFloat(29, 8, "TAP! TAP!", PAL.turmeric, 1.4);
+          setStatus("Friend is peeking through the bedroom window! Move away from the bed/window before he pulls you out!");
+          sfx.tick();
+          sfx.bell();
+        }
+        return;
+      }
+
+      // === PHASE 1: PEEKING THROUGH BEDROOM WINDOW (x=16..42, y=10..32) ===
+      if (f.phase === "window") {
+        f.windowTimer -= dt;
+        f.yellT -= dt;
+        if (f.yellT <= 0) {
+          f.yellT = 1.8;
+          showSpeech("friend", "CHAL BHATKOFYI!", 34, 30, 1.6);
+          addFloat(29, 8, "TAP!", PAL.marigold, 0.7);
+          sfx.tick();
+        }
+
+        // If player stays near the bedroom window/bed zone, friend pulls them RIGHT OUT!
+        const nearWindow = (state.player.x < 72 && state.player.y < 108) || state.activeAction === "sleeping";
+        if (nearWindow) {
+          f.windowDangerT += dt;
+          if (f.windowDangerT >= 1.75) {
+            triggerBhatkofyi("Pulled straight out the window!");
+            return;
+          }
+        } else {
+          f.windowDangerT = Math.max(0, f.windowDangerT - dt * 0.8);
+        }
+
+        // After peeking, he runs around to the front door and chases you INSIDE!
+        if (f.windowTimer <= 0) {
+          f.phase = "chase";
+          f.x = 165; f.y = 58;
+          f.dir = "down";
+          f.patience = 14.0;
+          f.repathT = 0;
+          f.yellT = 1.8;
+          f.path = makeHomePath(f.x, f.y, state.player.x, state.player.y);
+          showSpeech("friend", "AA GAYA ANDAR!", f.x, f.y - 20, 2.2);
+          addFloat(f.x, f.y - 26, "RUN!!", PAL.vermilion, 1.5);
+          setStatus("Friend burst in through the front door! Dodge him for 14s or lure near Mom/Dad!");
+          sfx.caught();
+        }
+        return;
+      }
+
+      // === PHASE 2: FAST RELENTLESS CHASE INSIDE ===
+      f.patience -= dt;
+      f.repathT -= dt;
+      f.yellT -= dt;
+
+      // Harder to scare off: Mom or Dad must be very close (20px) to save you!
+      const dMom = Math.hypot(f.x - state.mom.x, f.y - state.mom.y);
+      const dDad = state.dad.active ? Math.hypot(f.x - state.dad.x, f.y - state.dad.y) : 999;
+      if (dMom < 20 || dDad < 20) {
+        f.active = false;
+        f.phase = "idle";
+        f.spawnTimer = 11 + Math.random() * 4;
+        const parent = dMom <= dDad ? state.mom : state.dad;
+        showSpeech("mom", "BHAAG! EXAM HAI!", parent.x, parent.y - 20, 2.3);
+        addFloat(f.x, f.y - 18, "SAVED!", PAL.sage, 1.3);
+        setStatus("Mom/Dad scared your friend out! He'll be back soon.");
+        sfx.praise();
+        return;
+      }
+
+      if (f.patience <= 0) {
+        f.active = false;
+        f.phase = "idle";
+        f.spawnTimer = 10 + Math.random() * 4;
+        showSpeech("friend", "BORING YAAR!", f.x, f.y - 20, 2.0);
+        addFloat(f.x, f.y - 18, "ESCAPED!", PAL.sage, 1.2);
+        setStatus("Escaped! Keep studying before he peeks again.");
+        sfx.praise();
+        return;
+      }
+
+      if (f.yellT <= 0) {
+        f.yellT = 2.8;
+        const lines = ["CHAL BHATKOFYI!", "MOMOS KHANE CHAL!", "TAPRI PE MILTE!", "EK ROUND MAARLE!"];
+        showSpeech("friend", lines[Math.floor(Math.random() * lines.length)], f.x, f.y - 20, 1.8);
+      }
+
+      // Faster repath toward player!
+      if (f.repathT <= 0) {
+        f.repathT = 0.28;
+        const tx = state.activeAction === "sleeping" ? 62 : state.player.x;
+        const ty = state.activeAction === "sleeping" ? 88 : state.player.y;
+        f.path = makeHomePath(f.x, f.y, tx, ty);
+      }
+
+      // Faster chase speed (54 px/s — faster than stressed player speed 44!)
+      const spd = 54;
+      if (f.path.length > 0) {
+        const t = f.path[0];
+        const dx = t.x - f.x, dy = t.y - f.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 3) {
+          f.x = t.x; f.y = t.y;
+          f.path.shift();
+        } else {
+          f.x += (dx / dist) * spd * dt;
+          f.y += (dy / dist) * spd * dt;
+          f.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : (dy < 0 ? "up" : "down");
+          f.frameT += dt;
+          if (f.frameT > 0.09) { f.frameT = 0; f.frame = (f.frame + 1) % 4; }
+        }
+      }
+
+      // Larger grab radius!
+      const pTargetX = state.activeAction === "sleeping" ? 56 : state.player.x;
+      const pTargetY = state.activeAction === "sleeping" ? 84 : state.player.y;
+      if (Math.hypot(f.x - pTargetX, f.y - pTargetY) < 17) {
+        triggerBhatkofyi("Grabbed you straight out the door!");
+      }
+    }
+
+    function triggerBhatkofyi(why = "Dragged you out to Bhatkofyi!") {
+      exitCurrentAction();
+      state.friend.active = false;
+      state.friend.phase = "idle";
+      state.friend.windowDangerT = 0;
+      state.friend.spawnTimer = 13 + Math.random() * 4;
+      state.bhatkofyiCount++;
+      state.bhatkofyiT = 3.2;
+      state.mode = "bhatkofyi";
+      state.autoTarget = null;
+      // Tougher penalty for getting dragged out!
+      state.minute += 180; // +3 HOURS wasted!
+      if (state.minute >= 1440) {
+        state.minute -= 1440;
+        state.day++;
+      }
+      state.prep = clamp(state.prep - 11, 0, 100);
+      state.energy = clamp(state.energy - 12, 0, 100);
+      state.stress = clamp(state.stress + 15, 0, 100);
+      setStatus(`${why} BHATKOFYI! (-3 HRS, -11% PREP, -12% ENRG, +15% STRS)`);
+      sfx.caught();
+      updateHUD();
+    }
+
+    function beginExamTransition() {
+      state.mode = "transition";
+      state.transitionT = 0;
+      state.activeAction = null;
+      sfx.bell();
+      setStatus("Exam Morning! Heading to the Board Exam Hall...");
+    }
+
+    function doExamWrite() {
+      if (document.getElementById("quizOverlay").classList.contains("hidden") === false) return;
+      const prepFactor = 0.75 + (state.prep / 100) * 1.45;
+      const stressPenalty = state.stress > 75 ? 0.68 : state.stress > 50 ? 0.85 : 1.0;
+      const gain = 2.9 * prepFactor * stressPenalty;
+      state.examProgress = clamp(state.examProgress + gain, 0, 100);
+      state.energy = clamp(state.energy - 0.55, 0, 100);
+      state.stress = clamp(state.stress + 0.35, 0, 100);
+      state.player.frame = (state.player.frame + 1) % 4;
+      sfx.write();
+      addFloat(158 + (Math.random() - 0.5) * 18, 108, "+WRITE", PAL.turmeric, 0.55);
+
+      if (state.examProgress >= 100) {
+        finishGame("exam_done");
+      }
+    }
+
+    function doExamPeek() {
+      if (state.caughtCooldown > 0) return;
+      if (document.getElementById("quizOverlay").classList.contains("hidden") === false) return;
+      if (document.getElementById("cheatOverlay").classList.contains("hidden") === false) return;
+      state.peeks++;
+
+      // Check if invigilator is close or watching player's bench (160, 124)
+      const d = Math.hypot(state.invig.x - 160, state.invig.y - 124);
+      const dangerous = d < 66 || (Math.abs(state.invig.x - 160) < 42 && state.invig.y < 140);
+      if (dangerous) {
+        state.caughtCount++;
+        state.caughtCooldown = 2.0;
+        state.invig.alertT = 1.8;
+        state.stress = clamp(state.stress + 24, 0, 100);
+        sfx.caught();
+        showSpeech("invig", state.caughtCount >= 2 ? "OUT! PAPER CANCEL!" : "EYES ON YOUR PAPER!", state.invig.x, state.invig.y - 20, 2.2);
+        addFloat(160, 104, "CAUGHT!!", PAL.vermilion, 1.2);
+        setStatus(`Warning ${state.caughtCount}/2! Invigilator spotted you peeking!`);
+        if (state.caughtCount >= 2) {
+          finishGame("caught");
+        }
+      } else {
+        state.examProgress = clamp(state.examProgress + 11, 0, 100);
+        state.examBonus += 3;
+        state.stress = clamp(state.stress + 8, 0, 100);
+        addFloat(160, 104, "PEEK +11%", PAL.sage, 0.9);
+        setStatus("Sneaky peek succeeded! (+11% sheet progress)");
+        sfx.snack();
+        if (state.examProgress >= 100) finishGame("exam_done");
+      }
+    }
+
+    function openCheatMenu() {
+      if (state.mode !== "exam") return;
+      if (document.getElementById("quizOverlay").classList.contains("hidden") === false) return;
+      const d = Math.hypot(state.invig.x - 160, state.invig.y - 124);
+      const riskEl = document.getElementById("cheatRiskText");
+      if (riskEl) {
+        riskEl.textContent = d < 76
+          ? "DANGER! The Invigilator is close right now! Very likely to get caught."
+          : "SAFE WINDOW! Invigilator is far away. Pick a risky trick quickly!";
+      }
+      document.getElementById("cheatOverlay").classList.remove("hidden");
+    }
+
+    function closeCheatMenu() {
+      document.getElementById("cheatOverlay").classList.add("hidden");
+    }
+
+    function executeCheat(kind) {
+      closeCheatMenu();
+      if (state.mode !== "exam" || state.caughtCooldown > 0) return;
+      state.cheatsUsed++;
+      const d = Math.hypot(state.invig.x - 160, state.invig.y - 124);
+      const isChit = kind === "chit";
+      const catchRadius = isChit ? 86 : 60;
+      const caught = d < catchRadius || (isChit && Math.random() < 0.24);
+
+      if (caught) {
+        state.caughtCount++;
+        state.caughtCooldown = 2.0;
+        state.invig.alertT = 2.0;
+        state.stress = clamp(state.stress + 28, 0, 100);
+        sfx.caught();
+        showSpeech("invig", state.caughtCount >= 2 ? "CHIT FOUND! OUT!" : "HEY! NO CHEATING!", state.invig.x, state.invig.y - 20, 2.4);
+        addFloat(160, 102, "BUSTED!!", PAL.vermilion, 1.3);
+        setStatus(`CAUGHT CHEATING! Warning ${state.caughtCount}/2!`);
+        if (state.caughtCount >= 2) {
+          finishGame("caught");
+        }
+      } else {
+        const progGain = isChit ? 22 : 14;
+        const markGain = isChit ? 8 : 5;
+        state.examProgress = clamp(state.examProgress + progGain, 0, 100);
+        state.examBonus += markGain;
+        state.stress = clamp(state.stress + (isChit ? 11 : 6), 0, 100);
+        addFloat(160, 102, isChit ? `CHIT +${progGain}%` : `WHISPER +${progGain}%`, PAL.turmeric, 1.2);
+        setStatus(isChit ? "Hidden chit worked! (+22% sheet, +8 bonus marks)" : "Friend whispered the answer! (+14% sheet, +5 marks)");
+        sfx.praise();
+        if (state.examProgress >= 100) finishGame("exam_done");
+      }
+    }
+
+    function openQuiz(idx) {
+      const q = state.quizQueue[idx];
+      if (!q) return;
+      closeCheatMenu();
+      document.getElementById("quizKicker").textContent = `BOARD EXAM · BONUS Q${idx + 1}/3`;
+      document.getElementById("quizHeading").textContent = q.q;
+      const boxEl = document.getElementById("quizOptions");
+      boxEl.innerHTML = "";
+      q.opts.forEach((opt, oi) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "px-btn";
+        b.textContent = `${String.fromCharCode(65 + oi)}. ${opt}`;
+        b.addEventListener("click", () => {
+          ensureAudio();
+          state.quizTotal++;
+          if (oi === q.correct) {
+            state.quizCorrect++;
+            state.examBonus += 6;
+            state.examProgress = clamp(state.examProgress + 6, 0, 100);
+            state.stress = clamp(state.stress - 6, 0, 100);
+            addFloat(160, 102, "RIGHT! +6", PAL.sage, 1.2);
+            setStatus("Correct! Bonus marks locked in.");
+            sfx.praise();
+          } else {
+            state.stress = clamp(state.stress + 8, 0, 100);
+            addFloat(160, 102, "OOPS!", PAL.terracotta, 1.1);
+            setStatus("Not quite! Keep writing carefully.");
+            sfx.scold();
+          }
+          document.getElementById("quizOverlay").classList.add("hidden");
+        });
+        boxEl.appendChild(b);
+      });
+      document.getElementById("quizOverlay").classList.remove("hidden");
+    }
+
+    function finishGame(reason) {
+      state.mode = "end";
+      document.getElementById("quizOverlay").classList.add("hidden");
+      document.getElementById("cheatOverlay").classList.add("hidden");
+      document.getElementById("midGameOverlay").classList.add("hidden");
+      document.getElementById("midResultOverlay").classList.add("hidden");
+      syncTouchLabels();
+
+      let pct = 0;
+      let grade = "";
+      let verdict = "";
+      let kicker = "RESULT DAY";
+
+      if (reason === "caught") {
+        pct = 0;
+        grade = "PAPER CONFISCATED";
+        kicker = "DISQUALIFIED";
+        verdict = "Mom didn't even yell. She just stared quietly. Very scary.";
+        sfx.lose();
+      } else if (reason === "faint") {
+        pct = Math.max(12, Math.round(state.prep * 0.35));
+        grade = "FAINTED AT DESK";
+        kicker = "HEALTH FIRST";
+        verdict = "Mom brought ORS & khichdi: 'Marks phir aa jayenge, pehle soja.'";
+        sfx.lose();
+      } else {
+        const raw = state.prep * 0.56 + state.examProgress * 0.30 + state.examBonus - (state.stress > 85 ? 8 : 0);
+        pct = Math.round(clamp(raw, 14, 99));
+        if (pct >= 90) {
+          grade = "MERIT LIST TOPPER!";
+          verdict = `Sharma ji dropped his teacup! Mom called every auntie in town.`;
+          sfx.win();
+        } else if (pct >= 75) {
+          grade = "FIRST CLASS · MITHAI!";
+          verdict = `Mom beamed with pride! Kaju katli for everyone tonight.`;
+          sfx.win();
+        } else if (pct >= 55) {
+          grade = "CHAL JAAYEGA";
+          verdict = `"Accha hai, par 5% aur aate toh..." Classic Indian Mom review.`;
+          sfx.praise();
+        } else if (pct >= 35) {
+          grade = "JUST PASSED!";
+          verdict = `Grace marks saved you! Next time fewer laptop reels, okay?`;
+          sfx.praise();
+        } else {
+          grade = "COMPARTMENT AA GAYI";
+          verdict = `"I told you to stop using that laptop!" Summer tuition starts Monday.`;
+          sfx.lose();
+        }
+      }
+
+      const jitter = (offset) => Math.round(clamp(pct + offset, 0, 100));
+      document.getElementById("endKicker").textContent = kicker;
+      document.getElementById("endHeading").textContent = "KITNE AAYE?";
+      document.getElementById("endGrade").textContent = grade;
+      document.getElementById("endPct").textContent = `${pct}%`;
+      document.getElementById("endVerdict").textContent = verdict;
+      document.getElementById("endBreakdown").innerHTML = `
+        <span>MATHEMATICS</span><span>${reason === "caught" ? 0 : jitter(2)}/100</span>
+        <span>SCIENCE</span><span>${reason === "caught" ? 0 : jitter(-3)}/100</span>
+        <span>ENGLISH</span><span>${reason === "caught" ? 0 : jitter(4)}/100</span>
+        <span>CHAI BREWED</span><span>${state.chaisMade}</span>
+        <span>PARENTS SCOLD</span><span>${state.timesCaughtByMom + state.timesCaughtByDad}</span>
+        <span>BHATKOFYI TRIPS</span><span>${state.bhatkofyiCount}</span>
+        <span>CHORES DONE</span><span>${state.midGamesWon}/2</span>
+        <span>CHEAT TRICKS</span><span>${state.cheatsUsed}</span>
+      `;
+      document.getElementById("endOverlay").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 8B. MID-DAY CHORE MINI-GAMES (Mom's Kirana Run & Dad's Tool Handing)
+    // =========================================================================
+    const GROCERY_ITEMS = [
+      { id: "milk",    name: "MILK" },
+      { id: "tomato",  name: "TOMATO" },
+      { id: "onion",   name: "ONION" },
+      { id: "aloo",    name: "ALOO" },
+      { id: "chai",    name: "CHAI" },
+      { id: "bread",   name: "BREAD" },
+      { id: "dhaniya", name: "DHANIYA" },
+      { id: "eggs",    name: "EGGS" },
+    ];
+
+    const TOOL_ITEMS = [
+      { id: "wrench",   name: "WRENCH",   cue: "CHABI!" },
+      { id: "hammer",   name: "HAMMER",   cue: "HATHODA!" },
+      { id: "screw",    name: "SCREWDVR", cue: "PECHKAS!" },
+      { id: "pliers",   name: "PLIERS",   cue: "PLAS!" },
+      { id: "tape",     name: "TAPE",     cue: "TAPE ROLL!" },
+      { id: "torch",    name: "TORCH",    cue: "TORCH!" },
+    ];
+
+    function shuffleArr(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function openMidGameIntro(kind) {
+      exitCurrentAction();
+      state.autoTarget = null;
+      state.friend.active = false;
+      state.friend.phase = "idle";
+      state.friend.windowDangerT = 0;
+      state.midIntro = kind;
+      state.mode = "mid_intro";
+      state.midGamesDone[kind] = true;
+
+      if (kind === "grocery") {
+        document.getElementById("midKicker").textContent = "DAY 2 MORNING · MOM'S CHORE";
+        document.getElementById("midHeading").textContent = "KIRANA RUN!";
+        document.getElementById("midSub").textContent = 'Mom calls: "Vedant! Doodh aur sabzi khatam hai — jaldi le aa!" Grab all 7 list items in 28s. Watch out: shelves shuffle every 2 picks!';
+        document.getElementById("midRules").innerHTML =
+          '<div class="rule-item"><b>TAP / CLICK:</b> Pick Item</div>' +
+          '<div class="rule-item"><b>KEYS:</b> Arrows + Space / 1-8</div>' +
+          '<div class="rule-item"><b>GOAL:</b> 7 Items in 28s</div>' +
+          '<div class="rule-item"><b>WRONG:</b> -3s Time (4 Max)</div>';
+        setStatus("Mom sent Vedant to the Kirana store! Ready?");
+      } else {
+        document.getElementById("midKicker").textContent = "DAY 3 MORNING · DAD'S CHORE";
+        document.getElementById("midHeading").textContent = "TOOL PAKDA!";
+        document.getElementById("midSub").textContent = 'Dad yells: "Vedant! Fan theek kar raha hoon — jaldi sahi tool pakda!" Hand 9 requested tools before Dad loses patience.';
+        document.getElementById("midRules").innerHTML =
+          '<div class="rule-item"><b>TAP / CLICK:</b> Hand Tool</div>' +
+          '<div class="rule-item"><b>KEYS:</b> Arrows + Space / 1-6</div>' +
+          '<div class="rule-item"><b>GOAL:</b> 9 Fast Requests</div>' +
+          '<div class="rule-item"><b>TWIST:</b> Tray Shuffles Mid-Way!</div>';
+        setStatus("Dad needs Vedant's help fixing the fan before the exam!");
+      }
+      document.getElementById("midGameOverlay").classList.remove("hidden");
+      syncTouchLabels();
+      sfx.bell();
+      updateHUD();
+    }
+
+    function beginActiveMidGame() {
+      document.getElementById("midGameOverlay").classList.add("hidden");
+      state.midShake = 0;
+      state.floats = [];
+      if (state.midIntro === "grocery") {
+        // 7-item shopping list (mixed unique + occasional repeat for medium challenge)
+        const pool = shuffleArr(GROCERY_ITEMS.map((g) => g.id));
+        const order = pool.slice(0, 5);
+        order.push(pool[Math.floor(Math.random() * 5)]);
+        order.push(pool[5]);
+        state.grocery = {
+          timeLeft: 28,
+          maxTime: 28,
+          order: shuffleArr(order),
+          nextIdx: 0,
+          slots: shuffleArr(GROCERY_ITEMS),
+          cursor: 0,
+          mistakes: 0,
+          maxMistakes: 4,
+          shuffleFlash: 0,
+          picksSinceShuffle: 0,
+          hitFlash: -1,
+          hitFlashCol: null,
+          hitFlashT: 0,
+        };
+        state.mode = "mid_grocery";
+        setStatus("KIRANA RUN! Grab the highlighted item on Mom's list before time runs out!");
+      } else {
+        state.tools = {
+          round: 0,
+          totalRounds: 9,
+          hearts: 3,
+          maxHearts: 3,
+          currentTool: null,
+          currentCue: "",
+          patience: 3.9,
+          maxPatience: 3.9,
+          slots: shuffleArr(TOOL_ITEMS),
+          cursor: 0,
+          shuffledOnce: false,
+          shuffleFlash: 0,
+          hitFlash: -1,
+          hitFlashCol: null,
+          hitFlashT: 0,
+        };
+        nextToolRequest();
+        state.mode = "mid_tools";
+        setStatus("TOOL PAKDA! Tap the exact tool Dad yells for before his bar empties!");
+      }
+      sfx.chai();
+      syncTouchLabels();
+    }
+
+    function handleMidGridKey(k, cols, total, onPick) {
+      const target = state.mode === "mid_grocery" ? state.grocery : state.tools;
+      const rows = Math.ceil(total / cols);
+      let col = target.cursor % cols;
+      let row = Math.floor(target.cursor / cols);
+      if (k === "arrowleft" || k === "a") col = (col + cols - 1) % cols;
+      else if (k === "arrowright" || k === "d") col = (col + 1) % cols;
+      else if (k === "arrowup" || k === "w") row = (row + rows - 1) % rows;
+      else if (k === "arrowdown" || k === "s") row = (row + 1) % rows;
+      else if (k === " " || k === "enter" || k === "e") {
+        onPick(target.cursor);
+        return;
+      } else if (k >= "1" && k <= String(total)) {
+        const idx = parseInt(k, 10) - 1;
+        target.cursor = idx;
+        onPick(idx);
+        return;
+      } else {
+        return;
+      }
+      target.cursor = clamp(row * cols + col, 0, total - 1);
+      sfx.tick();
+    }
+
+    function grocerySlotRect(idx) {
+      const col = idx % 4;
+      const row = Math.floor(idx / 4);
+      return { x: 16 + col * 74, y: 88 + row * 48, w: 66, h: 42 };
+    }
+
+    function hitGrocerySlot(mx, my) {
+      for (let i = 0; i < 8; i++) {
+        const r = grocerySlotRect(i);
+        if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) return i;
+      }
+      return -1;
+    }
+
+    function pickGrocerySlot(idx) {
+      const g = state.grocery;
+      const item = g.slots[idx];
+      if (!item) return;
+      const needed = g.order[g.nextIdx];
+      const sr = grocerySlotRect(idx);
+
+      if (item.id === needed) {
+        g.nextIdx++;
+        g.picksSinceShuffle++;
+        g.hitFlash = idx; g.hitFlashCol = PAL.sage; g.hitFlashT = 0.28;
+        sfx.grab();
+        addFloat(sr.x + sr.w / 2, sr.y + 4, "+1 " + item.name, PAL.turmeric, 0.75);
+
+        if (g.nextIdx >= g.order.length) {
+          completeMidGame("grocery", true);
+          return;
+        }
+        // Medium difficulty twist: reshuffle shelves every 2 correct picks!
+        if (g.picksSinceShuffle >= 2) {
+          g.picksSinceShuffle = 0;
+          g.slots = shuffleArr(g.slots);
+          g.hitFlash = -1;
+          g.hitFlashT = 0;
+          g.shuffleFlash = 0.9;
+          sfx.shuffle();
+          addFloat(160, 74, "SHELVES SHUFFLED!", PAL.marigold, 0.9);
+        }
+      } else {
+        g.mistakes++;
+        g.timeLeft = Math.max(0, g.timeLeft - 3.0);
+        g.hitFlash = idx; g.hitFlashCol = PAL.vermilion; g.hitFlashT = 0.35;
+        state.midShake = 0.25;
+        sfx.wrong();
+        addFloat(sr.x + sr.w / 2, sr.y + 4, "WRONG! -3s", PAL.terracotta, 0.85);
+        if (g.mistakes >= g.maxMistakes || g.timeLeft <= 0) {
+          completeMidGame("grocery", false);
+        }
+      }
+    }
+
+    function toolSlotRect(idx) {
+      const col = idx % 3;
+      const row = Math.floor(idx / 3);
+      return { x: 26 + col * 92, y: 102 + row * 44, w: 84, h: 38 };
+    }
+
+    function hitToolSlot(mx, my) {
+      for (let i = 0; i < 6; i++) {
+        const r = toolSlotRect(i);
+        if (mx >= r.x && mx <= r.x + r.w && my >= r.y && my <= r.y + r.h) return i;
+      }
+      return -1;
+    }
+
+    function nextToolRequest() {
+      const t = state.tools;
+      const prev = t.currentTool;
+      let choices = TOOL_ITEMS.filter((x) => x.id !== prev);
+      const pick = choices[Math.floor(Math.random() * choices.length)];
+      t.currentTool = pick.id;
+      // Mix English & quick Hindi cues from round 3 onward for medium challenge
+      t.currentCue = (t.round >= 2 && Math.random() < 0.5) ? pick.cue : pick.name + "!";
+      t.maxPatience = Math.max(2.05, 3.9 - t.round * 0.22);
+      t.patience = t.maxPatience;
+
+      // Shuffle toolbox once after round 4!
+      if (t.round === 4 && !t.shuffledOnce) {
+        t.shuffledOnce = true;
+        t.slots = shuffleArr(t.slots);
+        t.hitFlash = -1;
+        t.hitFlashT = 0;
+        t.shuffleFlash = 1.0;
+        sfx.shuffle();
+        addFloat(160, 88, "BOX SHUFFLED!", PAL.marigold, 0.95);
+      }
+    }
+
+    function pickToolSlot(idx) {
+      const t = state.tools;
+      const item = t.slots[idx];
+      if (!item) return;
+      const sr = toolSlotRect(idx);
+
+      if (item.id === t.currentTool) {
+        t.round++;
+        t.hitFlash = idx; t.hitFlashCol = PAL.sage; t.hitFlashT = 0.28;
+        sfx.grab();
+        addFloat(sr.x + sr.w / 2, sr.y + 4, "SHABASH!", PAL.turmeric, 0.7);
+        if (t.round >= t.totalRounds) {
+          completeMidGame("tools", true);
+          return;
+        }
+        nextToolRequest();
+      } else {
+        t.hearts--;
+        t.hitFlash = idx; t.hitFlashCol = PAL.vermilion; t.hitFlashT = 0.35;
+        state.midShake = 0.28;
+        sfx.wrong();
+        addFloat(sr.x + sr.w / 2, sr.y + 4, "GALAT!", PAL.terracotta, 0.8);
+        if (t.hearts <= 0) {
+          completeMidGame("tools", false);
+        } else {
+          // Small patience reset so player can recover instead of instant double-fail
+          t.patience = Math.min(t.maxPatience, t.patience + 1.1);
+        }
+      }
+    }
+
+    function completeMidGame(kind, won) {
+      state.mode = "mid_result";
+      state.midResult = { kind, won };
+      if (won) state.midGamesWon++;
+
+      if (kind === "grocery") {
+        if (won) {
+          state.stress = clamp(state.stress - 10, 0, 100);
+          state.energy = clamp(state.energy + 10, 0, 100);
+          state.prep = clamp(state.prep + 4, 0, 100);
+          document.getElementById("midResKicker").textContent = "KIRANA RUN · PASSED";
+          document.getElementById("midResHeading").textContent = "SHABASH VEDANT!";
+          document.getElementById("midResSub").textContent = 'Mom smiles: "Ekdam fresh sabzi laaya hai! Chal ab padhne baith."';
+          document.getElementById("midResStats").innerHTML =
+            '<div class="rule-item"><b>STRESS:</b> -10%</div>' +
+            '<div class="rule-item"><b>ENERGY:</b> +10%</div>' +
+            '<div class="rule-item"><b>PREP:</b> +4%</div>' +
+            '<div class="rule-item"><b>TIME:</b> 7:00 AM</div>';
+          sfx.praise();
+        } else {
+          state.stress = clamp(state.stress + 14, 0, 100);
+          state.energy = clamp(state.energy - 8, 0, 100);
+          state.minute = 480; // 8:00 AM (1 hr lost)
+          document.getElementById("midResKicker").textContent = "KIRANA RUN · FAILED";
+          document.getElementById("midResHeading").textContent = "ARRE VEDANT!";
+          document.getElementById("midResSub").textContent = 'Mom scolds: "Doodh bhi bhool gaya?! Subah ka 1 ghanta waste ho gaya!"';
+          document.getElementById("midResStats").innerHTML =
+            '<div class="rule-item"><b>STRESS:</b> +14%</div>' +
+            '<div class="rule-item"><b>ENERGY:</b> -8%</div>' +
+            '<div class="rule-item"><b>MORNING:</b> -1 HR LOST</div>' +
+            '<div class="rule-item"><b>ITEMS:</b> ' + state.grocery.nextIdx + '/7</div>';
+          sfx.scold();
+        }
+      } else {
+        if (won) {
+          state.stress = clamp(state.stress - 12, 0, 100);
+          state.energy = clamp(state.energy + 6, 0, 100);
+          state.prep = clamp(state.prep + 6, 0, 100);
+          state.minute = 390; // 6:30 AM — plenty of final revision time!
+          document.getElementById("midResKicker").textContent = "TOOL PAKDA · PASSED";
+          document.getElementById("midResHeading").textContent = "WAH VEDANT!";
+          document.getElementById("midResSub").textContent = 'Dad pats your shoulder: "Fan ekdam mast chal raha hai! Best of luck beta!"';
+          document.getElementById("midResStats").innerHTML =
+            '<div class="rule-item"><b>STRESS:</b> -12%</div>' +
+            '<div class="rule-item"><b>PREP:</b> +6%</div>' +
+            '<div class="rule-item"><b>ENERGY:</b> +6%</div>' +
+            '<div class="rule-item"><b>TIME:</b> 6:30 AM</div>';
+          sfx.win();
+        } else {
+          state.stress = clamp(state.stress + 15, 0, 100);
+          state.energy = clamp(state.energy - 6, 0, 100);
+          state.minute = 450; // 7:30 AM — less time before 9 AM exam!
+          document.getElementById("midResKicker").textContent = "TOOL PAKDA · FAILED";
+          document.getElementById("midResHeading").textContent = "DHYAN KAHAN HAI?";
+          document.getElementById("midResSub").textContent = 'Dad sighs: "Chabi aur hathoda mein farak nahi? Jaldi revise kar!"';
+          document.getElementById("midResStats").innerHTML =
+            '<div class="rule-item"><b>STRESS:</b> +15%</div>' +
+            '<div class="rule-item"><b>ENERGY:</b> -6%</div>' +
+            '<div class="rule-item"><b>MORNING:</b> -1 HR LOST</div>' +
+            '<div class="rule-item"><b>TOOLS:</b> ' + state.tools.round + '/9</div>';
+          sfx.scold();
+        }
+      }
+      document.getElementById("midResultOverlay").classList.remove("hidden");
+      updateHUD();
+    }
+
+    function finishMidGameAndResume() {
+      document.getElementById("midResultOverlay").classList.add("hidden");
+      const kind = state.midResult ? state.midResult.kind : "grocery";
+      state.mode = "home";
+      state.midIntro = null;
+      state.midResult = null;
+      state.player.x = 165; state.player.y = 68;
+      state.player.dir = "down";
+      state.player.pose = state.stress >= 78 ? "stressed" : "idle";
+      if (kind === "grocery") {
+        state.minute = Math.max(state.minute, 420);
+        if (!state.dad.active) {
+          state.dad.active = true;
+          state.dad.x = 165; state.dad.y = 58;
+          state.dad.path = makeHomePath(165, 58, 166, 74);
+        }
+        addFloat(160, 72, "DAY 2!", PAL.turmeric, 1.8);
+        setStatus("Day 2: Back from Kirana! Dad is home now — keep studying!");
+      } else {
+        addFloat(160, 72, "DAY 3 · EXAM DAY!", PAL.turmeric, 1.8);
+        setStatus("Exam Morning! Last revision before 9:00 AM board exam!");
+      }
+      state.friend.spawnTimer = 11 + Math.random() * 4;
+      syncTouchLabels();
+      updateHUD();
+    }
+
+    // =========================================================================
+    // 9. UPDATE LOOP
+    // =========================================================================
+    function update(dt) {
+      state.animT += dt;
+      state.fanAngle += dt * 7.5;
+
+      // Update floating popups & particles even in title subtle animation
+      for (let i = state.floats.length - 1; i >= 0; i--) {
+        const f = state.floats[i];
+        f.y -= 13 * dt;
+        f.life -= dt;
+        if (f.life <= 0) state.floats.splice(i, 1);
+      }
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+      if (state.speech) {
+        state.speech.life -= dt;
+        if (state.speech.life <= 0) state.speech = null;
+      }
+
+      // Continuous cozy kitchen steam
+      if (Math.random() < dt * 2.2) {
+        spawnSteam(286, 46, 1, PAL.ivory);
+      }
+
+      if (state.paused || state.mode === "title" || state.mode === "end") {
+        // Gentle idle bob on title screen
+        state.mom.frameT += dt;
+        if (state.mom.frameT > 0.35) { state.mom.frameT = 0; state.mom.frame = (state.mom.frame + 1) % 4; }
+        return;
+      }
+
+      if (state.mode === "transition") {
+        state.transitionT += dt;
+        if (state.transitionT >= 1.35) {
+          state.mode = "exam";
+          state.minute = 540;
+          syncTouchLabels();
+          setStatus("BOARD EXAM! Tap WRITE / Space to fill your sheet. Don't get caught peeking!");
+          showSpeech("invig", "START WRITING!", 160, 54, 2.2);
+        }
+        return;
+      }
+
+      if (state.mode === "bhatkofyi") {
+        state.bhatkofyiT -= dt;
+        if (state.bhatkofyiT <= 0) {
+          if (state.day === 2 && !state.midGamesDone.grocery) {
+            state.minute = Math.max(state.minute, 420);
+            openMidGameIntro("grocery");
+            return;
+          }
+          if (state.day >= 3 && !state.midGamesDone.tools) {
+            state.minute = 390;
+            openMidGameIntro("tools");
+            return;
+          }
+          if (state.day >= 3 && state.minute >= 540) {
+            beginExamTransition();
+            return;
+          }
+          state.mode = "home";
+          state.player.x = 165; state.player.y = 64;
+          state.player.dir = "down";
+          state.player.pose = "stressed";
+          showSpeech("mom", "KAHA GAYA THA?!", state.mom.x, state.mom.y - 20, 2.8);
+          setStatus("Sneaked back home from Bhatkofyi! Mom is NOT happy. Back to the desk!");
+          sfx.scold();
+        }
+        return;
+      }
+
+      if (state.mode === "mid_intro" || state.mode === "mid_result") {
+        return;
+      }
+
+      if (state.mode === "mid_grocery") {
+        if (state.midShake > 0) state.midShake = Math.max(0, state.midShake - dt);
+        if (state.grocery.shuffleFlash > 0) state.grocery.shuffleFlash = Math.max(0, state.grocery.shuffleFlash - dt);
+        if (state.grocery.hitFlashT > 0) state.grocery.hitFlashT = Math.max(0, state.grocery.hitFlashT - dt);
+        state.grocery.timeLeft -= dt;
+        if (state.grocery.timeLeft <= 0) {
+          state.grocery.timeLeft = 0;
+          completeMidGame("grocery", false);
+        }
+        return;
+      }
+
+      if (state.mode === "mid_tools") {
+        if (state.midShake > 0) state.midShake = Math.max(0, state.midShake - dt);
+        if (state.tools.shuffleFlash > 0) state.tools.shuffleFlash = Math.max(0, state.tools.shuffleFlash - dt);
+        if (state.tools.hitFlashT > 0) state.tools.hitFlashT = Math.max(0, state.tools.hitFlashT - dt);
+        state.tools.patience -= dt;
+        if (state.tools.patience <= 0) {
+          state.tools.hearts--;
+          state.midShake = 0.28;
+          sfx.wrong();
+          addFloat(160, 68, "TOO SLOW!", PAL.terracotta, 0.85);
+          if (state.tools.hearts <= 0) {
+            completeMidGame("tools", false);
+            return;
+          }
+          nextToolRequest();
+        }
+        return;
+      }
+
+      if (state.mode === "home") {
+        // Harder time pressure: clock runs faster so every minute counts!
+        const clockSpeed = state.activeAction === "sleeping" ? 32 : 16;
+        state.minute += dt * clockSpeed;
+        if (state.minute >= 1440) {
+          state.minute -= 1440;
+          state.day++;
+          // Trigger mid-day chore mini-games between days!
+          if (state.day === 2 && !state.midGamesDone.grocery) {
+            state.minute = 420; // 7:00 AM Day 2
+            openMidGameIntro("grocery");
+            return;
+          }
+          if (state.day === 3 && !state.midGamesDone.tools) {
+            state.minute = 390; // 6:30 AM Day 3
+            openMidGameIntro("tools");
+            return;
+          }
+          addFloat(160, 72, `DAY ${state.day}!`, PAL.turmeric, 1.8);
+          sfx.praise();
+        }
+        if (state.day >= 3 && state.minute >= 540) {
+          beginExamTransition();
+          return;
+        }
+
+        // === SPAWN DAD on Day 2 morning (07:00 AM+) ===
+        if (!state.dad.active && state.day >= 2 && state.minute >= 420) {
+          state.dad.active = true;
+          state.dad.x = 165; state.dad.y = 58;
+          state.dad.path = makeHomePath(165, 58, 166, 74);
+          showSpeech("dad", "MAIN AA GAYA! PADHO!", 165, 42, 2.8);
+          addFloat(165, 44, "DAD IS HOME!", PAL.turmeric, 1.8);
+          setStatus("Day 2: Dad is home! Keep studying or he'll scold you!");
+          sfx.scold();
+        }
+
+        // === SPAWN RELATIVES on Day 2 afternoon (02:00 PM+ — Day Before Exams!) ===
+        if (!state.relatives.active && state.day >= 2 && state.minute >= 840) {
+          state.relatives.active = true;
+          state.relatives.quietTimer = 0;
+          state.relatives.chatterTimer = 2.4;
+          showSpeech("mom", "RISHTEDAAR AA GAYE!", 166, 74, 3.0);
+          addFloat(166, 56, "GUESTS ARRIVED!", PAL.marigold, 2.2);
+          setStatus("Relatives arrived! Noise slows studying — serve CHAI or greet (E) to quiet them!");
+          sfx.bell();
+        }
+
+        state.chaiCooldown = Math.max(0, state.chaiCooldown - dt);
+        state.snackCooldown = Math.max(0, state.snackCooldown - dt);
+        state.momBonusCooldown = Math.max(0, state.momBonusCooldown - dt);
+
+        // Player movement
+        let mx = 0, my = 0;
+        if (keys["a"] || keys["arrowleft"] || touchDir.left) mx -= 1;
+        if (keys["d"] || keys["arrowright"] || touchDir.right) mx += 1;
+        if (keys["w"] || keys["arrowup"] || touchDir.up) my -= 1;
+        if (keys["s"] || keys["arrowdown"] || touchDir.down) my += 1;
+
+        if (mx !== 0 || my !== 0) {
+          state.autoTarget = null;
+          if (state.activeAction && state.activeAction !== "eating") {
+            exitCurrentAction();
+          }
+        } else if (state.autoTarget) {
+          const dx = state.autoTarget.x - state.player.x;
+          const dy = state.autoTarget.y - state.player.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 4) {
+            const sid = state.autoTarget.stationId;
+            state.autoTarget = null;
+            if (sid) activateStation(sid);
+          } else {
+            mx = dx / d;
+            my = dy / d;
+          }
+        }
+
+        const p = state.player;
+        if (state.activeAction === "eating") {
+          state.actionTimer -= dt;
+          if (state.actionTimer <= 0) {
+            state.activeAction = null;
+            p.pose = state.stress > 78 ? "stressed" : "idle";
+          }
+        }
+
+        if (mx !== 0 || my !== 0) {
+          const len = Math.hypot(mx, my);
+          mx /= len; my /= len;
+          const spd = p.pose === "stressed" ? 44 : 58;
+          moveWithSlide(p, mx * spd * dt, my * spd * dt);
+          p.moving = true;
+          if (Math.abs(mx) > Math.abs(my)) p.dir = mx < 0 ? "left" : "right";
+          else p.dir = my < 0 ? "up" : "down";
+          p.frameT += dt;
+          if (p.frameT > 0.11) {
+            p.frameT = 0;
+            p.frame = (p.frame + 1) % 4;
+            if (p.frame === 1 || p.frame === 3) sfx.step();
+          }
+          p.pose = "walk";
+        } else {
+          p.moving = false;
+          p.frameT += dt;
+          if (p.frameT > 0.4) { p.frameT = 0; p.frame = (p.frame + 1) % 4; }
+          if (!state.activeAction) {
+            p.pose = state.stress >= 78 ? "stressed" : "idle";
+          } else if (state.activeAction === "studying") {
+            p.pose = "studying";
+          } else if (state.activeAction === "sleeping") {
+            p.pose = "sleeping";
+          } else if (state.activeAction === "eating") {
+            p.pose = "eating";
+          } else {
+            p.pose = state.stress >= 78 ? "stressed" : "idle";
+          }
+        }
+
+        // Ongoing station effects (harder home difficulty + noisy relatives penalty!)
+        const relNoisePenalty = (state.relatives.active && state.relatives.quietTimer <= 0) ? 0.45 : 1.0;
+        if (state.activeAction === "studying") {
+          state.studiedSeconds += dt;
+          const eff = (state.energy > 18 ? 1 : 0.35) * relNoisePenalty;
+          state.prep = clamp(state.prep + dt * 4.6 * eff, 0, 100);
+          state.energy = clamp(state.energy - dt * 4.2, 0, 100);
+          const extraStress = (state.relatives.active && state.relatives.quietTimer <= 0) ? 3.2 : 0;
+          state.stress = clamp(state.stress + dt * ((state.energy < 25 ? 7.6 : 3.6) + extraStress), 0, 100);
+          if (Math.random() < dt * 1.4) addFloat(88, 56, relNoisePenalty < 1 ? "SLOW!" : "+PREP", relNoisePenalty < 1 ? PAL.marigold : PAL.sage, 0.9);
+          if (Math.random() < dt * 2.5) spawnSteam(84, 62, 1, PAL.cream);
+        } else if (state.activeAction === "sleeping") {
+          state.sleptSeconds += dt;
+          state.energy = clamp(state.energy + dt * 16.0, 0, 100);
+          state.stress = clamp(state.stress - dt * 9.5, 0, 100);
+          if (Math.random() < dt * 1.5) addFloat(40, 52, "Z", PAL.cream, 1.0);
+        } else if (state.activeAction === "laptop") {
+          state.stress = clamp(state.stress - dt * 6.5, 0, 100);
+          state.energy = clamp(state.energy - dt * 2.0, 0, 100);
+          if (Math.random() < dt * 0.45) {
+            state.prep = clamp(state.prep + 2, 0, 100);
+            addFloat(32, 112, "TIP +2", PAL.turmeric, 1.0);
+          }
+        } else if (state.activeAction === "sofa") {
+          state.stress = clamp(state.stress - dt * 7.5, 0, 100);
+          state.energy = clamp(state.energy + dt * 2.0, 0, 100);
+        } else {
+          state.energy = clamp(state.energy - dt * 0.95, 0, 100);
+        }
+
+        // Faint check (both 0 energy and max stress)
+        if (state.energy <= 0 && state.stress >= 99) {
+          finishGame("faint");
+          return;
+        }
+
+        updateMom(dt);
+        updateDad(dt);
+        updateRelatives(dt);
+        updateFriend(dt);
+        updateHUD();
+        return;
+      }
+
+      if (state.mode === "exam") {
+        const quizOpen = document.getElementById("quizOverlay").classList.contains("hidden") === false;
+        const cheatOpen = document.getElementById("cheatOverlay").classList.contains("hidden") === false;
+        if (quizOpen || cheatOpen) return;
+
+        state.caughtCooldown = Math.max(0, state.caughtCooldown - dt);
+        const prevSec = Math.ceil(state.examTimeLeft);
+        state.examTimeLeft -= dt;
+        const curSec = Math.ceil(state.examTimeLeft);
+        if (curSec !== prevSec && curSec <= 10 && curSec > 0) sfx.tick();
+
+        // Trigger 3 quick bonus questions at 32s, 20s, 9s remaining
+        if (state.examTimeLeft <= 32 && !state.quizAsked[0]) { state.quizAsked[0] = true; openQuiz(0); }
+        else if (state.examTimeLeft <= 20 && !state.quizAsked[1]) { state.quizAsked[1] = true; openQuiz(1); }
+        else if (state.examTimeLeft <= 9 && !state.quizAsked[2]) { state.quizAsked[2] = true; openQuiz(2); }
+
+        // Patrol invigilator around the benches
+        const iv = state.invig;
+        iv.alertT = Math.max(0, iv.alertT - dt);
+        if (iv.pauseT > 0) {
+          iv.pauseT -= dt;
+          iv.frame = 0;
+        } else {
+          const wp = INVIG_WAYPOINTS[iv.pathIdx];
+          const dx = wp.x - iv.x, dy = wp.y - iv.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 3) {
+            iv.x = wp.x; iv.y = wp.y;
+            iv.dir = wp.dir;
+            iv.pauseT = 0.9 + Math.random() * 0.7;
+            iv.pathIdx = (iv.pathIdx + 1) % INVIG_WAYPOINTS.length;
+          } else {
+            const sp = 36;
+            iv.x += (dx / d) * sp * dt;
+            iv.y += (dy / d) * sp * dt;
+            if (Math.abs(dx) > Math.abs(dy)) iv.dir = dx < 0 ? "left" : "right";
+            else iv.dir = dy < 0 ? "up" : "down";
+            iv.frameT += dt;
+            if (iv.frameT > 0.14) { iv.frameT = 0; iv.frame = (iv.frame + 1) % 4; }
+          }
+        }
+
+        if (state.examTimeLeft <= 0) {
+          finishGame("exam_done");
+        }
+        updateHUD();
+      }
+    }
+
+    // =========================================================================
+    // 10. PIXEL-ART RENDERING: HOME SCENE (320x196)
+    // =========================================================================
+    function renderHome() {
+      const lit = lightingPhase();
+
+      // --- Sky tint for windows ---
+      const skyTop = lit.sky === "night" ? PAL.ink : lit.sky === "evening" ? PAL.maroon : PAL.steel;
+      const skyBot = lit.sky === "night" ? PAL.indigo : lit.sky === "evening" ? PAL.marigold : PAL.mist;
+
+      // --- 1. TEXTURED WALLS (y = 0..46) ---
+      rect(0, 0, W, 46, PAL.plaster);
+      // Warm cream upper wash & subtle horizontal plaster grain
+      for (let y = 2; y < 44; y += 3) {
+        for (let x = 6; x < 314; x += 11) {
+          const hash = ((x * 37 + y * 17) % 13);
+          if (hash < 4) rect(x, y, 4, 1, PAL.cream);
+          else if (hash === 7) rect(x, y, 2, 1, PAL.sand);
+        }
+      }
+      // Subtle lower wall wainscoting / skirting board
+      rect(6, 36, 308, 10, PAL.sand);
+      rect(6, 36, 308, 1, PAL.ochre);
+      rect(6, 44, 308, 2, PAL.teakM);
+
+      // Kitchen checkered backsplash tiles (x=220..314, y=22..44)
+      for (let ty = 22; ty < 44; ty += 5) {
+        for (let tx = 220; tx < 314; tx += 5) {
+          const alt = ((tx / 5) + (ty / 5)) % 2 === 0;
+          rect(tx, ty, 5, 5, alt ? PAL.cream : PAL.terracotta);
+          rect(tx, ty, 5, 1, alt ? PAL.ivory : PAL.marigold);
+        }
+      }
+      rect(220, 21, 94, 2, PAL.teakM);
+
+      // --- 2. TEXTURED FLOORS (y = 46..186) ---
+      // Bedroom: warm teak wooden floorboards
+      rect(6, 46, 106, 140, PAL.ochre);
+      for (let y = 46; y < 186; y += 8) {
+        rect(6, y, 106, 1, PAL.teakL);
+        const offset = ((y / 8) % 2) * 16;
+        for (let x = 6 + offset; x < 112; x += 32) {
+          rect(x, y, 1, 8, PAL.teakL);
+        }
+        // Wood grain dots
+        for (let x = 10; x < 108; x += 14) {
+          if ((x + y) % 5 === 0) rect(x, y + 3, 5, 1, PAL.sand);
+        }
+      }
+      // Cozy woven bedroom rug
+      rect(18, 96, 82, 34, PAL.maroon);
+      rect(20, 98, 78, 30, PAL.vermilion);
+      rect(23, 101, 72, 24, PAL.terracotta);
+      for (let rx = 27; rx < 92; rx += 9) {
+        rect(rx, 108, 5, 10, PAL.marigold);
+        rect(rx + 1, 110, 3, 6, PAL.cream);
+      }
+
+      // Living Room / Hall: Indian mosaic cream & sand checkerboard tiles
+      for (let y = 46; y < 186; y += 12) {
+        for (let x = 118; x < 214; x += 12) {
+          const alt = ((Math.floor(x / 12) + Math.floor(y / 12)) % 2) === 0;
+          rect(x, y, 12, 12, alt ? PAL.cream : PAL.plaster);
+          rect(x, y, 12, 1, alt ? PAL.ivory : PAL.cream);
+          rect(x, y, 1, 12, PAL.sand);
+          // tiny diamond tile center
+          if (!alt) {
+            rect(x + 5, y + 5, 2, 2, PAL.ochre);
+          }
+        }
+      }
+
+      // Kitchen: clean cool-warm cream & mist tiles
+      for (let y = 46; y < 186; y += 10) {
+        for (let x = 220; x < 314; x += 10) {
+          const alt = ((Math.floor(x / 10) + Math.floor(y / 10)) % 2) === 0;
+          rect(x, y, 10, 10, alt ? PAL.cream : PAL.sand);
+          rect(x, y, 10, 1, PAL.ivory);
+          rect(x, y, 1, 10, PAL.plaster);
+        }
+      }
+
+      // Soft wall contact shadow along baseboards
+      ctx.save();
+      ctx.globalAlpha = 0.2;
+      rect(6, 46, 308, 5, PAL.ink);
+      ctx.restore();
+
+      // --- 3. WINDOWS, POSTERS, CLOCK, FRONT DOOR (on back wall) ---
+      drawWindow(16, 10, 26, 22, skyTop, skyBot, lit);
+      drawWindow(124, 10, 22, 22, skyTop, skyBot, lit);
+      drawWindow(280, 6, 24, 15, skyTop, skyBot, lit);
+
+      // Bedroom Posters (Rocket + 99% Goal Chart)
+      box(48, 10, 18, 22, PAL.indigo, PAL.teakD);
+      rect(56, 13, 3, 9, PAL.ivory); // rocket body
+      rect(57, 12, 1, 1, PAL.vermilion);
+      rect(55, 21, 5, 2, PAL.marigold);
+      rect(56, 23, 3, 3, PAL.turmeric);
+      pxDot(51, 14, PAL.turmeric); pxDot(62, 17, PAL.cream);
+
+      box(72, 10, 24, 18, PAL.ivory, PAL.teakD);
+      rect(73, 11, 22, 4, PAL.vermilion);
+      drawPixelText("99%", 84, 18, PAL.maroon, 1, "center", null);
+
+      // Hall Family Photo & Wall Clock & Calendar & Main Door
+      box(184, 12, 18, 14, PAL.ochre, PAL.teakD);
+      rect(186, 14, 14, 10, PAL.cream);
+      rect(188, 17, 4, 5, PAL.vermilion); // Mom
+      rect(193, 18, 4, 4, PAL.steel);     // Student
+      pxDot(190, 15, PAL.skinM); pxDot(195, 16, PAL.skinM);
+
+      // Wall Clock (ticks!)
+      drawClock(200, 18, 9);
+
+      // Front Door (Teak paneled with brass handle & peephole + WELCOME doormat)
+      box(152, 12, 26, 34, PAL.teakM, PAL.ink);
+      rect(155, 15, 20, 12, PAL.teakL);
+      rect(156, 16, 18, 10, PAL.teakM);
+      rect(155, 30, 20, 12, PAL.teakL);
+      rect(156, 31, 18, 10, PAL.teakM);
+      rect(164, 21, 2, 2, PAL.turmeric); // peephole
+      rect(172, 28, 3, 2, PAL.turmeric); // handle
+      // Decorative marigold toran across door top
+      for (let tx = 152; tx < 178; tx += 4) {
+        rect(tx, 10, 3, 2, PAL.sage);
+        rect(tx + 1, 12, 2, 2, tx % 8 === 0 ? PAL.marigold : PAL.turmeric);
+      }
+      // Doormat
+      box(152, 48, 26, 10, PAL.teakL, PAL.teakD);
+      drawPixelText("HOME", 165, 51, PAL.cream, 1, "center", PAL.teakD);
+
+      // Kitchen spice shelf
+      rect(254, 10, 22, 3, PAL.teakM);
+      rect(256, 6, 4, 4, PAL.turmeric);
+      rect(261, 6, 4, 4, PAL.vermilion);
+      rect(266, 6, 4, 4, PAL.sage);
+      rect(271, 7, 3, 3, PAL.cream);
+
+      // --- 4. FURNITURE WITH SHADING & CONTACT SHADOWS ---
+      drawBed(12, 50, state.activeAction === "sleeping");
+      drawDeskAndLamp(62, 44, lit.lampOn, state.activeAction === "studying");
+      drawLaptopTable(14, 138, lit.lampOn);
+      drawPlant(98, 152);
+      drawSofa(134, 120);
+      drawCoffeeTable(148, 156);
+      drawFridge(224, 28);
+      drawStoveCounter(256, 44, state.animT);
+      drawTiffinTable(248, 130);
+      drawPlant(298, 154);
+
+      // --- 5. Y-SORTED CHARACTERS ---
+      const chars = [
+        { y: state.player.y, fn: () => drawStudentEntity() },
+        { y: state.mom.y,    fn: () => drawMomEntity() },
+      ];
+      if (state.dad.active) {
+        chars.push({ y: state.dad.y, fn: () => drawDadEntity() });
+      }
+      if (state.relatives.active) {
+        chars.push({ y: state.relatives.uncle.y, fn: () => drawNpcEntity("uncle", state.relatives.uncle) });
+        chars.push({ y: state.relatives.auntie.y, fn: () => drawNpcEntity("auntie", state.relatives.auntie) });
+      }
+      if (state.friend.active && state.friend.phase === "chase") {
+        chars.push({ y: state.friend.y, fn: () => drawFriendEntity() });
+      }
+      chars.sort((a, b) => a.y - b.y);
+      for (const c of chars) c.fn();
+
+      // Priority banner: Friend window peek > Friend chasing > Relatives noisy > Quiet countdown
+      if (state.friend.active && state.friend.phase === "window") {
+        const blink = Math.floor(state.animT * 10) % 2 === 0;
+        box(102, 6, 128, 10, blink ? PAL.vermilion : PAL.marigold, PAL.ink);
+        drawPixelText(`KHIDKI! MOVE! ${Math.ceil(state.friend.windowTimer)}S`, 166, 8, PAL.ivory, 1, "center", null);
+      } else if (state.friend.active && state.friend.phase === "chase") {
+        const blink = Math.floor(state.animT * 8) % 2 === 0;
+        box(108, 6, 116, 10, blink ? PAL.vermilion : PAL.terracotta, PAL.ink);
+        drawPixelText(`DOST! RUN ${Math.ceil(state.friend.patience)}S`, 166, 8, PAL.turmeric, 1, "center", null);
+      } else if (state.relatives.active && state.relatives.quietTimer <= 0) {
+        box(126, 6, 80, 10, PAL.vermilion, PAL.ink);
+        drawPixelText("GUESTS NOISY!", 166, 8, PAL.turmeric, 1, "center", null);
+      } else if (state.relatives.active && state.relatives.quietTimer > 0) {
+        box(126, 6, 80, 10, PAL.chalkD, PAL.ink);
+        drawPixelText(`QUIET ${Math.ceil(state.relatives.quietTimer)}S`, 166, 8, PAL.ivory, 1, "center", null);
+      }
+
+      // --- 6. CUTAWAY WALLS & DOORWAYS ---
+      // Outer frames
+      rect(0, 0, W, 4, PAL.espresso);
+      rect(0, 0, 6, H, PAL.espresso);
+      rect(W - 6, 0, 6, H, PAL.espresso);
+      rect(0, 186, W, 10, PAL.espresso);
+      rect(6, 186, W - 12, 2, PAL.teakL);
+      // Inner divider walls (leaving open doorway y=94..136)
+      [112, 214].forEach((wx) => {
+        rect(wx, 4, 6, 90, PAL.espresso);
+        rect(wx + 1, 4, 4, 89, PAL.teakD);
+        rect(wx, 92, 6, 2, PAL.ochre); // door lintel trim
+        rect(wx, 136, 6, 52, PAL.espresso);
+        rect(wx + 1, 136, 4, 51, PAL.teakD);
+        rect(wx, 136, 6, 2, PAL.ochre); // threshold
+      });
+
+      // --- 7. SPINNING CEILING FANS (subtle translucent blade shadows + overhead hub) ---
+      drawCeilingFan(60, 108, state.fanAngle);
+      drawCeilingFan(166, 90, state.fanAngle + 1.1);
+
+      // --- 8. PARTICLES (steam, dust) ---
+      for (const p of state.particles) {
+        ctx.save();
+        ctx.globalAlpha = clamp(p.life, 0, 1) * 0.8;
+        rect(p.x, p.y, p.size, p.size, p.color);
+        ctx.restore();
+      }
+
+      // --- 9. EVENING / NIGHT LIGHTING + WARM LAMP & WINDOW LIGHT POOLS ---
+      if (lit.evening > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = lit.evening * 0.24;
+        rect(0, 0, W, H, PAL.marigold);
+        ctx.restore();
+      }
+      if (lit.night > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = lit.night * 0.42;
+        rect(0, 0, W, H, PAL.indigo);
+        ctx.restore();
+      }
+
+      // Daylight sun shafts from windows
+      if (lit.night < 0.35) {
+        ctx.save();
+        ctx.globalAlpha = lit.evening > 0.1 ? 0.13 : 0.09;
+        const shaftCol = lit.evening > 0.1 ? PAL.marigold : PAL.ivory;
+        for (let i = 0; i < 16; i++) {
+          rect(18 + i, 34 + i * 2, 22, 2, shaftCol);
+          rect(126 + i, 34 + i * 2, 18, 2, shaftCol);
+        }
+        ctx.restore();
+      }
+
+      // Cozy Desk Lamp radial pixel glow at evening/night
+      if (lit.lampOn) {
+        drawWarmGlow(70, 52, 34, PAL.turmeric, 0.22);
+        drawWarmGlow(70, 52, 18, PAL.ivory, 0.24);
+        drawWarmGlow(32, 146, 20, PAL.mist, 0.14); // laptop blue glow
+        drawWarmGlow(284, 52, 16, PAL.marigold, 0.16); // stove warmth
+      }
+
+      // Draw friend peeking through bedroom window above lighting tint so he pops at night
+      if (state.friend.active && state.friend.phase === "window") {
+        drawFriendWindowPeek(16, 10, 26, 22);
+      }
+
+      // --- 10. DIEGETIC INTERACTION PROMPT, ROOM LABELS & SPEECH BUBBLES ---
+      if (state.mode === "home") {
+        let shownGuestPrompt = false;
+        if (state.relatives.active && !state.activeAction) {
+          const du = Math.hypot(state.player.x - state.relatives.uncle.x, state.player.y - state.relatives.uncle.y);
+          const da = Math.hypot(state.player.x - state.relatives.auntie.x, state.player.y - state.relatives.auntie.y);
+          if (du < 28 || da < 28) {
+            const g = du <= da ? state.relatives.uncle : state.relatives.auntie;
+            drawPromptBadge(g.x, g.y - 30, "NAMASTE");
+            shownGuestPrompt = true;
+          }
+        }
+        const st = nearestStation();
+        if (!shownGuestPrompt && st && !state.activeAction) {
+          drawPromptBadge(st.x, st.y - 26, st.label);
+        }
+      }
+      if (state.speech) {
+        drawSpeechBubble(state.speech.x, state.speech.y, state.speech.text, state.speech.who === "mom");
+      }
+      for (const f of state.floats) {
+        ctx.save();
+        ctx.globalAlpha = clamp(f.life / f.maxLife * 1.4, 0, 1);
+        drawPixelText(f.text, f.x, f.y, f.color, 1, "center", PAL.ink);
+        ctx.restore();
+      }
+    }
+
+    function pxDot(x, y, c) { rect(x, y, 1, 1, c); }
+
+    function drawWindow(x, y, w, h, topCol, botCol, lit) {
+      box(x - 1, y - 1, w + 2, h + 2, PAL.teakD, PAL.ink);
+      rect(x, y, w, Math.floor(h / 2), topCol);
+      rect(x, y + Math.floor(h / 2), w, h - Math.floor(h / 2), botCol);
+      if (lit.sky === "night") {
+        rect(x + 4, y + 3, 4, 4, PAL.ivory);
+        rect(x + 5, y + 3, 3, 3, topCol); // crescent moon!
+        pxDot(x + w - 5, y + 4, PAL.cream);
+        pxDot(x + w - 9, y + 8, PAL.ivory);
+      } else if (lit.sky === "evening") {
+        rect(x + Math.floor(w / 2) - 4, y + h - 8, 8, 5, PAL.turmeric);
+        rect(x + Math.floor(w / 2) - 3, y + h - 9, 6, 1, PAL.ivory);
+      } else {
+        rect(x + 4, y + 4, 5, 3, PAL.ivory);
+        rect(x + 12, y + 6, 6, 2, PAL.ivory);
+      }
+      // Subtle tree silhouette
+      rect(x, y + h - 4, w, 4, PAL.chalkD);
+      rect(x + 2, y + h - 7, 5, 3, PAL.chalkM);
+      // Window mullions & sill
+      rect(x + Math.floor(w / 2), y, 1, h, PAL.cream);
+      rect(x, y + Math.floor(h / 2), w, 1, PAL.cream);
+      // Cute side curtains
+      rect(x, y, 3, h - 2, PAL.terracotta);
+      rect(x + w - 3, y, 3, h - 2, PAL.terracotta);
+      rect(x - 2, y + h, w + 4, 2, PAL.sand);
+    }
+
+    function drawClock(cx, cy, r) {
+      box(cx - r, cy - r, r * 2, r * 2, PAL.turmeric, PAL.ink);
+      rect(cx - r + 2, cy - r + 2, r * 2 - 4, r * 2 - 4, PAL.ivory);
+      // tick marks
+      pxDot(cx, cy - r + 3, PAL.ink);
+      pxDot(cx, cy + r - 4, PAL.ink);
+      pxDot(cx - r + 3, cy, PAL.ink);
+      pxDot(cx + r - 4, cy, PAL.ink);
+      const hrAngle = state.mode === "exam"
+        ? ((1 - state.examTimeLeft / 42) * Math.PI * 0.5) - Math.PI / 2
+        : ((state.minute / 720) * Math.PI * 2) - Math.PI / 2;
+      const mnAngle = state.mode === "exam"
+        ? ((1 - state.examTimeLeft / 42) * Math.PI * 6) - Math.PI / 2
+        : ((state.minute / 60) * Math.PI * 2) - Math.PI / 2;
+      // Draw minute and hour hands
+      for (let i = 0; i <= 4; i++) {
+        pxDot(cx + Math.cos(hrAngle) * i * 0.8, cy + Math.sin(hrAngle) * i * 0.8, PAL.ink);
+      }
+      for (let i = 0; i <= 5; i++) {
+        pxDot(cx + Math.cos(mnAngle) * i, cy + Math.sin(mnAngle) * i, PAL.vermilion);
+      }
+      pxDot(cx, cy, PAL.ink);
+    }
+
+    function drawBed(x, y, sleeping) {
+      // Soft contact shadow
+      shadowEllipse(x + 22, y + 48, 22, 4, 0.28);
+      // Carved teak headboard & frame
+      box(x, y, 42, 48, PAL.teakM, PAL.ink);
+      rect(x + 2, y + 2, 38, 6, PAL.teakL);
+      rect(x + 4, y + 3, 34, 2, PAL.ochre);
+      // White sheet + pillow
+      rect(x + 3, y + 8, 36, 36, PAL.cream);
+      box(x + 7, y + 10, 28, 10, PAL.ivory, PAL.sand);
+      rect(x + 9, y + 12, 24, 2, PAL.cream);
+      // Striped maroon/terracotta quilt
+      rect(x + 3, y + 20, 36, 25, PAL.vermilion);
+      rect(x + 3, y + 20, 36, 3, PAL.cream); // folded top sheet
+      for (let qx = x + 6; qx < x + 36; qx += 7) {
+        rect(qx, y + 23, 3, 21, PAL.terracotta);
+      }
+      rect(x + 3, y + 42, 36, 3, PAL.maroon); // shadow fold
+      // Footboard
+      rect(x, y + 44, 42, 4, PAL.teakD);
+      rect(x + 2, y + 44, 38, 1, PAL.teakL);
+
+      // Tucked-in sleeping student!
+      if (sleeping) {
+        rect(x + 15, y + 11, 12, 10, PAL.ink);
+        rect(x + 16, y + 12, 10, 8, PAL.skinM);
+        rect(x + 16, y + 12, 10, 3, PAL.espresso); // hair
+        // closed peaceful eyes
+        rect(x + 18, y + 17, 2, 1, PAL.ink);
+        rect(x + 22, y + 17, 2, 1, PAL.ink);
+        // subtle breathing bump under quilt
+        const br = Math.sin(state.animT * 3) > 0 ? 1 : 0;
+        rect(x + 10, y + 22 - br, 22, 14, PAL.vermilion);
+        rect(x + 13, y + 23 - br, 16, 4, PAL.terracotta);
+      }
+    }
+
+    function drawDeskAndLamp(x, y, lampOn, studying) {
+      shadowEllipse(x + 22, y + 26, 23, 4, 0.25);
+      // Desk wooden legs & apron
+      box(x, y, 44, 24, PAL.teakM, PAL.ink);
+      // Shaded desk surface
+      rect(x + 2, y + 2, 40, 14, PAL.teakL);
+      rect(x + 3, y + 3, 38, 3, PAL.ochre);
+      // Drawer fronts
+      rect(x + 4, y + 17, 16, 5, PAL.teakD);
+      rect(x + 11, y + 19, 2, 1, PAL.turmeric);
+      rect(x + 24, y + 17, 16, 5, PAL.teakD);
+      rect(x + 31, y + 19, 2, 1, PAL.turmeric);
+      // Desk Lamp on left
+      rect(x + 5, y + 7, 6, 4, PAL.espresso);
+      rect(x + 7, y - 3, 2, 10, PAL.mist);
+      rect(x + 5, y - 7, 8, 5, lampOn ? PAL.turmeric : PAL.marigold);
+      rect(x + 6, y - 6, 6, 2, lampOn ? PAL.ivory : PAL.turmeric);
+      // Stack of textbooks on right
+      box(x + 29, y + 3, 11, 5, PAL.vermilion, PAL.ink);
+      rect(x + 30, y + 4, 9, 1, PAL.cream);
+      box(x + 30, y - 1, 10, 5, PAL.sage, PAL.ink);
+      rect(x + 31, y, 8, 1, PAL.ivory);
+      // Open notebook in center
+      box(x + 14, y + 5, 13, 9, PAL.ivory, PAL.teakD);
+      rect(x + 20, y + 5, 1, 9, PAL.sand);
+      rect(x + 15, y + 7, 4, 1, PAL.steel);
+      rect(x + 15, y + 9, 3, 1, PAL.steel);
+      rect(x + 22, y + 7, 4, 1, PAL.steel);
+      if (studying) {
+        rect(x + 22, y + 9 + (Math.floor(state.animT * 6) % 2), 3, 1, PAL.vermilion);
+      }
+      // Chair behind/under desk
+      box(x + 14, y + 25, 16, 5, PAL.teakM, PAL.ink);
+      rect(x + 16, y + 26, 12, 2, PAL.ochre);
+    }
+
+    function drawLaptopTable(x, y, glow) {
+      shadowEllipse(x + 17, y + 23, 17, 3, 0.25);
+      box(x, y, 34, 22, PAL.teakM, PAL.ink);
+      rect(x + 2, y + 2, 30, 14, PAL.teakL);
+      rect(x + 2, y + 2, 30, 2, PAL.ochre);
+      // Laptop!
+      box(x + 8, y + 2, 18, 11, PAL.espresso, PAL.ink);
+      const flick = Math.floor(state.animT * 4) % 2 === 0;
+      rect(x + 10, y + 4, 14, 7, glow || state.activeAction === "laptop" ? (flick ? PAL.mist : PAL.steel) : PAL.indigo);
+      rect(x + 11, y + 5, 6, 2, PAL.ivory); // bright window UI on laptop
+      // Keyboard base
+      rect(x + 6, y + 12, 22, 4, PAL.mist);
+      rect(x + 8, y + 13, 18, 2, PAL.espresso);
+      // Little ceramic chai mug beside laptop
+      rect(x + 28, y + 8, 4, 4, PAL.ivory);
+      rect(x + 29, y + 9, 2, 1, PAL.terracotta);
+    }
+
+    function drawSofa(x, y) {
+      shadowEllipse(x + 32, y + 26, 33, 5, 0.26);
+      // Plump shaded Indian sofa in sage & cream bolster cushions
+      box(x, y, 64, 26, PAL.chalkD, PAL.ink);
+      // Backrest
+      rect(x + 4, y + 2, 56, 10, PAL.chalkM);
+      rect(x + 6, y + 3, 24, 7, PAL.sage);
+      rect(x + 34, y + 3, 24, 7, PAL.sage);
+      // Seat cushions
+      rect(x + 6, y + 12, 25, 10, PAL.chalkM);
+      rect(x + 33, y + 12, 25, 10, PAL.chalkM);
+      rect(x + 8, y + 13, 21, 3, PAL.sage);
+      rect(x + 35, y + 13, 21, 3, PAL.sage);
+      // Terracotta throw pillows
+      box(x + 7, y + 5, 8, 8, PAL.terracotta, PAL.maroon);
+      box(x + 49, y + 5, 8, 8, PAL.marigold, PAL.teakM);
+      // Wooden armrests
+      rect(x, y + 4, 6, 22, PAL.teakM);
+      rect(x + 1, y + 5, 4, 3, PAL.ochre);
+      rect(x + 58, y + 4, 6, 22, PAL.teakM);
+      rect(x + 59, y + 5, 4, 3, PAL.ochre);
+    }
+
+    function drawCoffeeTable(x, y) {
+      shadowEllipse(x + 18, y + 17, 18, 3, 0.22);
+      box(x, y, 36, 16, PAL.teakM, PAL.ink);
+      rect(x + 2, y + 2, 32, 10, PAL.teakL);
+      rect(x + 3, y + 3, 30, 2, PAL.ochre);
+      // Newspaper & coaster
+      box(x + 6, y + 4, 12, 7, PAL.cream, PAL.sand);
+      rect(x + 8, y + 6, 8, 1, PAL.teakD);
+      rect(x + 8, y + 8, 6, 1, PAL.teakD);
+      rect(x + 24, y + 5, 5, 5, PAL.vermilion);
+      rect(x + 25, y + 6, 3, 3, PAL.ivory);
+    }
+
+    function drawFridge(x, y) {
+      shadowEllipse(x + 14, y + 48, 15, 4, 0.25);
+      // Tall steel-blue/mist Indian refrigerator
+      box(x, y, 28, 48, PAL.mist, PAL.ink);
+      rect(x + 2, y + 2, 4, 44, PAL.ivory); // left specular highlight
+      rect(x + 22, y + 2, 4, 44, PAL.steel); // right shade
+      // Freezer door divider
+      rect(x + 1, y + 16, 26, 2, PAL.indigo);
+      // Metallic handles
+      rect(x + 4, y + 8, 2, 6, PAL.espresso);
+      rect(x + 4, y + 22, 2, 10, PAL.espresso);
+      // Cute fridge magnets!
+      rect(x + 14, y + 6, 4, 4, PAL.vermilion);
+      rect(x + 10, y + 24, 5, 4, PAL.turmeric);
+      rect(x + 17, y + 28, 4, 4, PAL.sage);
+      rect(x + 12, y + 35, 7, 5, PAL.cream);
+    }
+
+    function drawStoveCounter(x, y, t) {
+      shadowEllipse(x + 27, y + 24, 27, 4, 0.24);
+      // Wooden lower cabinets
+      box(x, y, 54, 24, PAL.teakM, PAL.ink);
+      rect(x + 3, y + 12, 22, 9, PAL.teakD);
+      rect(x + 29, y + 12, 22, 9, PAL.teakD);
+      rect(x + 13, y + 15, 2, 2, PAL.turmeric);
+      rect(x + 39, y + 15, 2, 2, PAL.turmeric);
+      // Dark granite countertop
+      rect(x + 1, y + 1, 52, 9, PAL.espresso);
+      rect(x + 2, y + 2, 50, 2, PAL.indigo);
+      // Double-burner stainless steel gas stove
+      box(x + 16, y + 2, 28, 8, PAL.mist, PAL.ink);
+      rect(x + 19, y + 4, 8, 4, PAL.espresso);
+      rect(x + 33, y + 4, 8, 4, PAL.espresso);
+      // Animated flame under chai patila!
+      const flick = Math.floor(t * 9) % 2;
+      rect(x + 35, y + 3 + flick, 4, 2, flick ? PAL.turmeric : PAL.marigold);
+      // Chai saucepan / pressure cooker on burner
+      box(x + 32, y - 4, 10, 7, PAL.mist, PAL.ink);
+      rect(x + 33, y - 3, 2, 5, PAL.ivory);
+      rect(x + 42, y - 2, 5, 2, PAL.espresso); // handle
+      // Cutting board on left
+      box(x + 4, y + 3, 9, 5, PAL.sand, PAL.teakD);
+      rect(x + 6, y + 4, 2, 2, PAL.terracotta); // tomato
+    }
+
+    function drawTiffinTable(x, y) {
+      shadowEllipse(x + 22, y + 22, 22, 4, 0.24);
+      box(x, y, 44, 22, PAL.teakM, PAL.ink);
+      rect(x + 2, y + 2, 40, 12, PAL.ochre);
+      rect(x + 2, y + 2, 40, 2, PAL.sand);
+      // Steel thali plate
+      box(x + 8, y + 4, 12, 8, PAL.mist, PAL.indigo);
+      rect(x + 10, y + 6, 4, 4, PAL.turmeric); // dal!
+      rect(x + 15, y + 6, 3, 3, PAL.cream);    // roti!
+      // Chai cup & tumbler
+      box(x + 27, y + 5, 6, 5, PAL.ivory, PAL.teakD);
+      rect(x + 28, y + 6, 4, 2, PAL.terracotta);
+      rect(x + 36, y + 4, 4, 6, PAL.mist);
+    }
+
+    function drawPlant(x, y) {
+      shadowEllipse(x + 6, y + 14, 7, 2, 0.24);
+      box(x + 2, y + 7, 8, 7, PAL.terracotta, PAL.ink);
+      rect(x + 1, y + 6, 10, 3, PAL.marigold);
+      // lush leaves
+      rect(x + 2, y, 4, 6, PAL.chalkM);
+      rect(x + 6, y + 1, 5, 5, PAL.sage);
+      rect(x, y + 2, 4, 4, PAL.sage);
+      rect(x + 4, y - 2, 4, 4, PAL.chalkD);
+      rect(x + 5, y - 1, 2, 2, PAL.sage);
+    }
+
+    function drawCeilingFan(cx, cy, angle) {
+      ctx.save();
+      ctx.globalAlpha = 0.26;
+      rect(cx - 2, cy - 2, 4, 4, PAL.espresso);
+      for (let b = 0; b < 3; b++) {
+        const a = angle + (b * Math.PI * 2) / 3;
+        for (let r = 3; r < 18; r += 2) {
+          rect(cx + Math.cos(a) * r - 1, cy + Math.sin(a) * r * 0.55 - 1, 3, 2, PAL.espresso);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawWarmGlow(cx, cy, radius, color, alpha) {
+      ctx.save();
+      for (let i = 3; i >= 1; i--) {
+        const r = (radius * i) / 3;
+        ctx.globalAlpha = alpha / i;
+        for (let dy = -r; dy <= r; dy += 2) {
+          const half = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+          rect(cx - half, cy + dy, half * 2, 2, color);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawStudentEntity() {
+      if (state.activeAction === "sleeping") return; // already drawn tucked in bed!
+      const p = state.player;
+      const shake = p.pose === "stressed" ? (Math.floor(state.animT * 24) % 2 === 0 ? -1 : 1) : 0;
+      shadowEllipse(p.x, p.y + 3, 6, 2, 0.3);
+      const spr = buildCharacterSprite("student", p.dir, p.frame, p.pose);
+      ctx.drawImage(spr, Math.round(p.x - 8 + shake), Math.round(p.y - 20));
+    }
+
+    function drawMomEntity() {
+      const m = state.mom;
+      shadowEllipse(m.x, m.y + 3, 6, 2, 0.3);
+      const spr = buildCharacterSprite("mom", m.dir, m.frame, m.path.length > 0 ? "walk" : "idle");
+      ctx.drawImage(spr, Math.round(m.x - 8), Math.round(m.y - 20));
+    }
+
+    function drawDadEntity() {
+      const d = state.dad;
+      shadowEllipse(d.x, d.y + 3, 6, 2, 0.3);
+      const spr = buildCharacterSprite("dad", d.dir, d.frame, d.path.length > 0 ? "walk" : "idle");
+      ctx.drawImage(spr, Math.round(d.x - 8), Math.round(d.y - 20));
+      drawPixelText("DAD", Math.round(d.x), Math.round(d.y - 26), PAL.cream, 1, "center", PAL.ink);
+    }
+
+    function drawNpcEntity(kind, n) {
+      shadowEllipse(n.x, n.y + 3, 6, 2, 0.28);
+      const isMoving = Math.hypot(n.targetX - n.x, n.targetY - n.y) >= 2;
+      const spr = buildCharacterSprite(kind, n.dir, n.frame, isMoving ? "walk" : "idle");
+      ctx.drawImage(spr, Math.round(n.x - 8), Math.round(n.y - 20));
+    }
+
+    function drawFriendEntity() {
+      const f = state.friend;
+      shadowEllipse(f.x, f.y + 3, 6, 2, 0.32);
+      const spr = buildCharacterSprite("friend", f.dir, f.frame, "walk");
+      ctx.drawImage(spr, Math.round(f.x - 8), Math.round(f.y - 20));
+      const bob = Math.sin(state.animT * 10) > 0 ? 0 : 1;
+      drawPixelText("DOST", Math.round(f.x), Math.round(f.y - 26 + bob), PAL.turmeric, 1, "center", PAL.ink);
+    }
+
+    // Draw the mischievous friend peeking right through the bedroom window glass!
+    function drawFriendWindowPeek(wx, wy, ww, wh) {
+      const bob = Math.sin(state.animT * 9) > 0 ? 0 : 1;
+      const hx = wx + Math.floor(ww / 2) - 5;
+      const hy = wy + wh - 15 + bob;
+      // Glowing outline behind glass so he's unmistakable even at night!
+      const danger = state.friend.windowDangerT / 1.75;
+      if (danger > 0.05) {
+        rect(wx - 2, wy - 2, ww + 4, wh + 4, danger > 0.55 ? PAL.vermilion : PAL.marigold);
+        rect(wx, wy, ww, wh, PAL.indigo);
+      }
+      // Hoodie shoulders peeking over window sill
+      box(hx - 1, hy + 10, 12, 5, PAL.terracotta, PAL.ink);
+      rect(hx + 1, hy + 11, 8, 1, PAL.turmeric);
+      // Peeking face + grinning eyes
+      box(hx, hy + 2, 10, 9, PAL.skinM, PAL.ink);
+      rect(hx + 1, hy + 3, 8, 2, PAL.skinL);
+      // Backwards cap
+      box(hx - 1, hy, 12, 4, PAL.turmeric, PAL.ink);
+      rect(hx + 1, hy + 1, 7, 1, PAL.ivory);
+      rect(hx + 10, hy + 2, 3, 2, PAL.vermilion);
+      // Eyes & cheeky grin
+      pxDot(hx + 3, hy + 6, PAL.ink);
+      pxDot(hx + 7, hy + 6, PAL.ink);
+      rect(hx + 3, hy + 8, 4, 1, PAL.maroon);
+      // Waving hand tapping the glass!
+      const waveY = hy + 5 + (Math.floor(state.animT * 10) % 2 ? -2 : 0);
+      box(hx + 10, waveY, 4, 4, PAL.skinM, PAL.ink);
+      // Little glass reflection bars across the front
+      ctx.save();
+      ctx.globalAlpha = 0.25;
+      rect(wx + 2, wy + 2, 2, wh - 4, PAL.ivory);
+      rect(wx + 6, wy + 2, 1, wh - 6, PAL.ivory);
+      ctx.restore();
+      // Danger fill bar right on the window sill if player lingers near bedroom window!
+      if (danger > 0.02) {
+        box(wx - 1, wy + wh + 1, ww + 2, 4, PAL.ink, PAL.cream);
+        rect(wx, wy + wh + 2, Math.round(ww * clamp(danger, 0, 1)), 2, PAL.vermilion);
+      }
+    }
+
+    function drawPromptBadge(x, y, label) {
+      const txt = `[E] ${label}`;
+      const tw = measurePixelText(txt, 1) + 8;
+      const bx = clamp(Math.round(x - tw / 2), 8, W - tw - 8);
+      const by = clamp(Math.round(y), 6, H - 20);
+      const bob = Math.sin(state.animT * 6) > 0 ? 0 : 1;
+      box(bx, by + bob, tw, 11, PAL.ink, PAL.turmeric);
+      drawPixelText(txt, bx + 4, by + 3 + bob, PAL.turmeric, 1, "left", null);
+    }
+
+    function drawSpeechBubble(x, y, text, isMom) {
+      const tw = measurePixelText(text, 1) + 8;
+      const bx = clamp(Math.round(x - tw / 2), 8, W - tw - 8);
+      const by = clamp(Math.round(y - 14), 6, H - 26);
+      box(bx, by, tw, 11, isMom ? PAL.ivory : PAL.cream, isMom ? PAL.vermilion : PAL.ink);
+      // tiny tail
+      rect(clamp(Math.round(x) - 1, bx + 3, bx + tw - 5), by + 11, 2, 2, isMom ? PAL.vermilion : PAL.ink);
+      drawPixelText(text, bx + 4, by + 3, isMom ? PAL.vermilion : PAL.ink, 1, "left", null);
+    }
+
+    // =========================================================================
+    // 11. PIXEL-ART RENDERING: DETAILED EXAM HALL (320x196)
+    // =========================================================================
+    function renderExamHall() {
+      // Wall
+      rect(0, 0, W, 56, PAL.plaster);
+      for (let y = 4; y < 52; y += 5) {
+        for (let x = 8; x < 312; x += 14) {
+          if ((x + y) % 3 === 0) rect(x, y, 5, 1, PAL.cream);
+        }
+      }
+      rect(0, 48, W, 8, PAL.sand);
+      rect(0, 54, W, 2, PAL.teakM);
+
+      // Textured tiled exam hall floor
+      for (let y = 56; y < H; y += 12) {
+        for (let x = 0; x < W; x += 12) {
+          const alt = ((Math.floor(x / 12) + Math.floor(y / 12)) % 2) === 0;
+          rect(x, y, 12, 12, alt ? PAL.cream : PAL.plaster);
+          rect(x, y, 12, 1, PAL.ivory);
+          rect(x, y, 1, 12, PAL.sand);
+        }
+      }
+
+      // Left & Right sunlit windows
+      drawWindow(18, 12, 34, 28, PAL.steel, PAL.mist, { sky: "day" });
+      // Wall Clock (matches exam timer!)
+      drawClock(278, 26, 12);
+      drawPixelText("TIME", 278, 41, PAL.teakD, 1, "center", null);
+
+      // Large Detailed Blackboard
+      box(72, 10, 176, 38, PAL.chalkM, PAL.teakD);
+      rect(76, 14, 168, 30, PAL.chalkD);
+      // subtle chalk dust streaks
+      for (let cx = 84; cx < 236; cx += 18) {
+        rect(cx, 18 + (cx % 10), 12, 1, PAL.chalkM);
+      }
+      drawPixelText("BOARD EXAM - 100 MARKS", 160, 18, PAL.ivory, 1, "center", null);
+      drawPixelText("NO TALKING  NO PEEKING", 160, 27, PAL.cream, 1, "center", null);
+      drawPixelText(`SHEET: ${Math.round(state.examProgress)}%  WARN: ${state.caughtCount}/2`, 160, 36, PAL.turmeric, 1, "center", null);
+      // Chalk tray & duster
+      rect(70, 48, 180, 3, PAL.teakL);
+      rect(100, 46, 10, 2, PAL.sand); // duster
+      rect(116, 47, 5, 1, PAL.ivory); // chalk
+
+      // Morning window diagonal sun shafts
+      ctx.save();
+      ctx.globalAlpha = 0.1;
+      for (let i = 0; i < 40; i++) {
+        rect(20 + i * 2, 42 + i * 2, 34, 2, PAL.ivory);
+      }
+      ctx.restore();
+
+      // Teacher Podium Desk
+      box(136, 56, 48, 14, PAL.teakM, PAL.ink);
+      rect(138, 58, 44, 6, PAL.teakL);
+      rect(144, 57, 10, 5, PAL.ivory); // answer sheet stack
+      rect(168, 54, 4, 6, PAL.mist);  // water bottle
+
+      // 3x3 Rows of Detailed Benches + Other Students + Player
+      const rows = [92, 130, 166];
+      const cols = [26, 128, 232];
+      let npcIdx = 0;
+
+      for (let r = 0; r < rows.length; r++) {
+        const by = rows[r];
+        for (let c = 0; c < cols.length; c++) {
+          const bx = cols[c];
+          const isPlayer = (r === 1 && c === 1);
+          if (isPlayer) {
+            const pose = state.stress > 75 ? "stressed" : "studying";
+            const spr = buildCharacterSprite("student", "up", state.player.frame, pose);
+            // Draw student seated BEHIND the desk surface so lower legs tuck cleanly underneath
+            ctx.drawImage(spr, bx + 22, by - 14);
+            drawExamBench(bx, by, true);
+            // crisp golden marker above player so you never lose track of yourself!
+            const bob = Math.sin(state.animT * 8) > 0 ? 0 : 1;
+            drawPixelText("YOU", bx + 30, by - 22 + bob, PAL.turmeric, 1, "center", PAL.ink);
+          } else {
+            const npcFrame = (Math.floor(state.animT * (2 + (npcIdx % 2))) + npcIdx) % 4;
+            const spr = buildCharacterSprite(`npc${npcIdx}`, "up", npcFrame, "idle");
+            ctx.drawImage(spr, bx + 22, by - 14);
+            drawExamBench(bx, by, false);
+            npcIdx++;
+          }
+        }
+      }
+
+      // Invigilator patrolling the aisles!
+      const iv = state.invig;
+      shadowEllipse(iv.x, iv.y + 3, 6, 2, 0.32);
+      const ispr = buildCharacterSprite("invig", iv.dir, iv.frame, iv.pauseT > 0 ? "idle" : "walk");
+      ctx.drawImage(ispr, Math.round(iv.x - 8), Math.round(iv.y - 20));
+
+      // Danger cone / alert when invigilator is close to player's bench!
+      const dist = Math.hypot(iv.x - 160, iv.y - 124);
+      if (dist < 66 || iv.alertT > 0) {
+        const bob = Math.floor(state.animT * 10) % 2;
+        box(Math.round(iv.x - 4), Math.round(iv.y - 31 + bob), 9, 9, PAL.vermilion, PAL.ink);
+        drawPixelText("!", Math.round(iv.x + 1), Math.round(iv.y - 29 + bob), PAL.turmeric, 1, "center", null);
+      }
+
+      // Clear cheat-timing indicator near bottom-left of blackboard frame
+      const safe = dist >= 86;
+      box(8, 182, 62, 10, safe ? PAL.chalkD : PAL.vermilion, PAL.ink);
+      drawPixelText(safe ? "SAFE WINDOW" : "WATCH OUT!", 39, 185, safe ? PAL.ivory : PAL.turmeric, 1, "center", null);
+
+      // On-canvas Answer Sheet Progress Bar at bottom
+      box(78, 182, 164, 10, PAL.ink, PAL.sand);
+      const fillW = Math.round((state.examProgress / 100) * 160);
+      rect(80, 184, fillW, 6, PAL.sage);
+      if (fillW > 2) rect(80, 184, fillW, 2, PAL.ivory);
+      drawPixelText(`ANSWER SHEET ${Math.round(state.examProgress)}%`, 160, 185, PAL.ivory, 1, "center", PAL.ink);
+
+      if (state.speech) {
+        drawSpeechBubble(state.speech.x, state.speech.y, state.speech.text, true);
+      }
+      for (const f of state.floats) {
+        ctx.save();
+        ctx.globalAlpha = clamp(f.life / f.maxLife * 1.4, 0, 1);
+        drawPixelText(f.text, f.x, f.y, f.color, 1, "center", PAL.ink);
+        ctx.restore();
+      }
+    }
+
+    function drawExamBench(x, y, isPlayer) {
+      shadowEllipse(x + 30, y + 16, 31, 3, 0.25);
+      // Iron legs
+      rect(x + 4, y + 10, 3, 7, PAL.espresso);
+      rect(x + 53, y + 10, 3, 7, PAL.espresso);
+      // Wooden desk top
+      box(x, y, 60, 12, isPlayer ? PAL.ochre : PAL.teakM, PAL.ink);
+      rect(x + 2, y + 2, 56, 6, isPlayer ? PAL.sand : PAL.teakL);
+      // Question paper & answer sheet
+      box(x + 12, y + 2, 12, 7, PAL.ivory, PAL.sand);
+      box(x + 29, y + 2, 14, 7, PAL.cream, PAL.teakD);
+      rect(x + 31, y + 4, 9, 1, PAL.indigo);
+      rect(x + 31, y + 6, 7, 1, PAL.indigo);
+      // Geometry box / water bottle
+      rect(x + 47, y + 3, 7, 4, PAL.steel);
+      rect(x + 5, y + 3, 3, 5, PAL.mist);
+    }
+
+    function renderTransition() {
+      const p = clamp(state.transitionT / 1.35, 0, 1);
+      if (p < 0.5) renderHome();
+      else renderExamHall();
+      // Stepped pixel curtain wipe!
+      const strips = 12;
+      const sh = H / strips;
+      const amt = p < 0.5 ? p * 2 : (1 - p) * 2;
+      ctx.fillStyle = PAL.ink;
+      for (let i = 0; i < strips; i++) {
+        const w = Math.round(W * clamp(amt * 1.25 - (i % 3) * 0.1, 0, 1));
+        ctx.fillRect(0, Math.round(i * sh), w, Math.ceil(sh));
+      }
+      if (p > 0.3 && p < 0.7) {
+        drawPixelText("EXAM MORNING!", 160, 88, PAL.turmeric, 2, "center", PAL.ink);
+        drawPixelText("BEST OF LUCK!", 160, 108, PAL.ivory, 1, "center", PAL.ink);
+      }
+    }
+
+    // =========================================================================
+    // 12. HUD METER RENDERING (Segmented Pixel Meters)
+    // =========================================================================
+    const METER_SEGS = 10;
+    function initMeterBars() {
+      ["barPrep", "barEnergy", "barStress"].forEach((id) => {
+        const el = document.getElementById(id);
+        el.innerHTML = "";
+        for (let i = 0; i < METER_SEGS; i++) {
+          const s = document.createElement("span");
+          s.className = "meter-seg";
+          el.appendChild(s);
+        }
+      });
+    }
+    initMeterBars();
+
+    function paintMeter(id, valId, pct, cls) {
+      const p = Math.round(clamp(pct, 0, 100));
+      document.getElementById(valId).textContent = `${p}%`;
+      const segs = document.getElementById(id).children;
+      const litCount = Math.round((p / 100) * METER_SEGS);
+      for (let i = 0; i < segs.length; i++) {
+        segs[i].className = i < litCount ? `meter-seg ${cls}` : "meter-seg";
+      }
+    }
+
+    function updateHUD() {
+      document.getElementById("hudClock").textContent = formatClock();
+      paintMeter("barPrep", "valPrep", state.prep, "fill-prep");
+      paintMeter("barEnergy", "valEnergy", state.energy, "fill-energy");
+      paintMeter("barStress", "valStress", state.stress, state.stress >= 75 ? "fill-stress-hi" : "fill-stress");
+    }
+
+    // === ANIMATED BHATKOFYI STREET / CHAI TAPRI CUTSCENE (320x196) ===
+    function renderBhatkofyi() {
+      // Warm evening sky gradient
+      rect(0, 0, W, 38, PAL.indigo);
+      rect(0, 38, W, 28, PAL.maroon);
+      rect(0, 66, W, 24, PAL.vermilion);
+      rect(0, 90, W, 18, PAL.marigold);
+      // Twinkling stars
+      [[24,14],[72,22],[120,10],[188,18],[242,12],[292,26]].forEach(([sx,sy], i) => {
+        if (Math.floor(state.animT * 3 + i) % 3 !== 0) pxDot(sx, sy, PAL.ivory);
+      });
+      // Crescent moon
+      rect(258, 16, 10, 10, PAL.turmeric);
+      rect(261, 15, 9, 9, PAL.indigo);
+
+      // Distant city skyline silhouettes
+      const buildings = [[0,68,28],[28,56,22],[50,74,34],[84,52,26],[110,66,30],[178,60,28],[206,72,24],[230,54,32],[262,68,36],[298,58,22]];
+      buildings.forEach(([bx,by,bw]) => {
+        rect(bx, by, bw, 112 - by, PAL.espresso);
+        for (let wy = by + 6; wy < 104; wy += 9) {
+          for (let wx = bx + 4; wx < bx + bw - 5; wx += 7) {
+            if ((wx + wy) % 3 === 0) rect(wx, wy, 3, 4, PAL.turmeric);
+          }
+        }
+      });
+
+      // Road & sidewalk
+      rect(0, 108, W, 16, PAL.plaster);
+      rect(0, 108, W, 2, PAL.ivory);
+      rect(0, 124, W, 72, PAL.espresso);
+      const scroll = Math.floor(state.animT * 60) % 28;
+      for (let rx = -scroll; rx < W; rx += 28) {
+        rect(rx, 158, 14, 3, PAL.sand);
+      }
+
+      // Streetlights with warm pools
+      [58, 260].forEach((lx) => {
+        rect(lx, 74, 3, 38, PAL.ink);
+        rect(lx - 4, 72, 11, 4, PAL.turmeric);
+        drawWarmGlow(lx + 1, 78, 26, PAL.marigold, 0.2);
+      });
+
+      // Cute roadside Chai & Momos Tapri stall
+      box(122, 82, 76, 30, PAL.teakM, PAL.ink);
+      rect(118, 76, 84, 8, PAL.vermilion);
+      for (let sx = 118; sx < 200; sx += 10) rect(sx, 76, 5, 8, PAL.cream);
+      drawPixelText("CHAI & MOMOS", 160, 88, PAL.turmeric, 1, "center", PAL.ink);
+      rect(134, 98, 52, 10, PAL.ochre);
+      rect(144, 94, 8, 5, PAL.mist); // kettle
+      rect(164, 96, 12, 3, PAL.ivory); // momo plate
+
+      // Both friends happily walking/roaming side by side!
+      const wf = Math.floor(state.animT * 8) % 4;
+      const sx1 = 116 + Math.sin(state.animT * 2.5) * 14;
+      const sx2 = sx1 + 20;
+      shadowEllipse(sx1 + 8, 152, 6, 2, 0.35);
+      shadowEllipse(sx2 + 8, 152, 6, 2, 0.35);
+      ctx.drawImage(buildCharacterSprite("student", "right", wf, "walk"), Math.round(sx1), 130);
+      ctx.drawImage(buildCharacterSprite("friend", "right", (wf + 2) % 4, "walk"), Math.round(sx2), 130);
+
+      // Bold cutscene title banner
+      box(48, 14, 224, 34, PAL.ink, PAL.turmeric);
+      drawPixelText("BHATKOFYI TIME!", 160, 20, PAL.turmeric, 2, "center", PAL.vermilion);
+      drawPixelText("-3 HRS  -11% PREP  +15% STRS", 160, 38, PAL.cream, 1, "center", null);
+
+      drawPixelText("CHAL YAAR, EXAM KAL DEKHENGE!", 160, 178, PAL.ivory, 1, "center", PAL.ink);
+    }
+
+    // === PIXEL ART ICONS FOR GROCERY RUN (320x196) ===
+    function drawGroceryIcon(id, cx, cy) {
+      if (id === "milk") {
+        // White milk pouch with cool blue stripe
+        box(cx - 7, cy - 10, 14, 18, PAL.ivory, PAL.ink);
+        rect(cx - 6, cy - 4, 12, 5, PAL.mist);
+        rect(cx - 2, cy - 3, 4, 3, PAL.indigo);
+        rect(cx - 5, cy - 9, 4, 2, PAL.cream);
+      } else if (id === "tomato") {
+        // Cluster of juicy red tomatoes
+        box(cx - 9, cy - 4, 10, 9, PAL.vermilion, PAL.ink);
+        rect(cx - 7, cy - 3, 4, 3, PAL.terracotta);
+        box(cx - 1, cy - 6, 10, 10, PAL.vermilion, PAL.ink);
+        rect(cx + 1, cy - 4, 4, 3, PAL.terracotta);
+        rect(cx - 5, cy - 6, 3, 2, PAL.sage);
+        rect(cx + 3, cy - 8, 3, 2, PAL.sage);
+      } else if (id === "onion") {
+        // Maroon onion bulb
+        box(cx - 7, cy - 5, 14, 12, PAL.maroon, PAL.ink);
+        rect(cx - 5, cy - 3, 10, 8, PAL.vermilion);
+        rect(cx - 2, cy - 8, 4, 4, PAL.terracotta);
+        rect(cx - 1, cy - 10, 2, 3, PAL.ochre);
+        rect(cx - 4, cy - 2, 2, 5, PAL.cream);
+      } else if (id === "aloo") {
+        // Golden potatoes
+        box(cx - 9, cy - 3, 11, 8, PAL.ochre, PAL.ink);
+        rect(cx - 7, cy - 1, 6, 3, PAL.sand);
+        box(cx - 2, cy - 6, 11, 9, PAL.teakL, PAL.ink);
+        rect(cx, cy - 4, 6, 3, PAL.ochre);
+        pxDot(cx + 4, cy - 1, PAL.teakD);
+        pxDot(cx - 5, cy + 2, PAL.teakD);
+      } else if (id === "chai") {
+        // Green & gold masala chai tin
+        box(cx - 7, cy - 8, 14, 16, PAL.chalkM, PAL.ink);
+        rect(cx - 6, cy - 10, 12, 3, PAL.turmeric);
+        rect(cx - 5, cy - 3, 10, 6, PAL.cream);
+        rect(cx - 3, cy - 1, 6, 2, PAL.vermilion);
+      } else if (id === "bread") {
+        // Toasted bread loaf
+        box(cx - 9, cy - 5, 18, 11, PAL.ochre, PAL.ink);
+        rect(cx - 8, cy - 7, 16, 4, PAL.teakL);
+        rect(cx - 6, cy - 4, 12, 8, PAL.cream);
+        rect(cx - 3, cy - 4, 1, 8, PAL.sand);
+        rect(cx + 2, cy - 4, 1, 8, PAL.sand);
+      } else if (id === "dhaniya") {
+        // Fresh coriander bunch
+        box(cx - 2, cy + 1, 4, 7, PAL.sage, PAL.ink);
+        box(cx - 8, cy - 7, 16, 9, PAL.chalkM, PAL.ink);
+        rect(cx - 6, cy - 6, 5, 4, PAL.sage);
+        rect(cx + 1, cy - 5, 5, 4, PAL.sage);
+        pxDot(cx - 3, cy - 9, PAL.sage);
+        pxDot(cx + 3, cy - 8, PAL.sage);
+      } else if (id === "eggs") {
+        // Cream egg tray
+        box(cx - 9, cy - 3, 18, 9, PAL.sand, PAL.ink);
+        box(cx - 7, cy - 7, 5, 6, PAL.ivory, PAL.ink);
+        box(cx - 2, cy - 7, 5, 6, PAL.cream, PAL.ink);
+        box(cx + 3, cy - 7, 5, 6, PAL.ivory, PAL.ink);
+      }
+    }
+
+    // === MINI-GAME 1 RENDERER: MOM'S KIRANA RUN (320x196) ===
+    function renderGroceryGame() {
+      const g = state.grocery;
+      const sx = state.midShake > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
+      const sy = state.midShake > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      // Warm kirana shop backdrop
+      rect(0, 0, W, 80, PAL.plaster);
+      rect(0, 72, W, 8, PAL.teakM);
+      // Striped shop awning
+      for (let ax = 0; ax < W; ax += 16) {
+        rect(ax, 0, 8, 12, PAL.vermilion);
+        rect(ax + 8, 0, 8, 12, PAL.cream);
+      }
+      rect(0, 12, W, 2, PAL.maroon);
+
+      // Shop wooden counter & lower shelf wall
+      rect(0, 80, W, 116, PAL.teakD);
+      rect(0, 80, W, 3, PAL.teakL);
+
+      // Mom's Shopping List Banner (top)
+      box(10, 18, 212, 42, PAL.ivory, PAL.teakD);
+      rect(10, 18, 212, 10, PAL.vermilion);
+      drawPixelText("MOM'S LIST  (VEDANT!)", 18, 20, PAL.ivory, 1, "left", null);
+      drawPixelText(`${g.nextIdx}/${g.order.length}`, 214, 20, PAL.turmeric, 1, "right", null);
+
+      const needId = g.order[g.nextIdx];
+      const needItem = GROCERY_ITEMS.find((x) => x.id === needId);
+      if (needItem) {
+        drawPixelText("NEXT:", 18, 36, PAL.teakM, 1, "left", null);
+        box(52, 31, 76, 15, PAL.turmeric, PAL.ink);
+        drawPixelText(needItem.name, 90, 36, PAL.ink, 1, "center", null);
+      }
+      // Mini progress ticks for the 7 items
+      for (let i = 0; i < g.order.length; i++) {
+        const tx = 136 + i * 11;
+        box(tx, 34, 9, 9, i < g.nextIdx ? PAL.sage : i === g.nextIdx ? PAL.turmeric : PAL.cream, PAL.ink);
+        if (i < g.nextIdx) drawPixelText("V", tx + 2, 36, PAL.ivory, 1, "left", null);
+      }
+
+      // Timer & Mistakes Card (top right)
+      box(228, 18, 82, 42, PAL.ink, g.timeLeft < 8 ? PAL.vermilion : PAL.turmeric);
+      drawPixelText("TIME", 236, 23, PAL.cream, 1, "left", null);
+      drawPixelText(`${Math.ceil(g.timeLeft)}S`, 302, 22, g.timeLeft < 8 ? PAL.terracotta : PAL.turmeric, 2, "right", null);
+      // Mistakes pips
+      drawPixelText("ERR:", 236, 46, PAL.cream, 1, "left", null);
+      for (let m = 0; m < g.maxMistakes; m++) {
+        rect(264 + m * 10, 45, 7, 7, m < g.mistakes ? PAL.vermilion : PAL.espresso);
+      }
+
+      // Time bar strip
+      rect(10, 65, 300, 7, PAL.ink);
+      const tFrac = clamp(g.timeLeft / g.maxTime, 0, 1);
+      rect(11, 66, Math.round(298 * tFrac), 5, tFrac < 0.3 ? PAL.vermilion : tFrac < 0.6 ? PAL.marigold : PAL.sage);
+
+      if (g.shuffleFlash > 0) {
+        drawPixelText("SHELVES SHUFFLED!", 160, 75, PAL.turmeric, 1, "center", PAL.ink);
+      } else {
+        drawPixelText("TAP / 1-8 / ARROWS+SPACE", 160, 75, PAL.cream, 1, "center", PAL.ink);
+      }
+
+      // 4x2 Shelf Grid of 8 big clickable grocery items
+      for (let i = 0; i < 8; i++) {
+        const r = grocerySlotRect(i);
+        const item = g.slots[i];
+        const isCursor = i === g.cursor;
+        const isFlash = i === g.hitFlash && g.hitFlashT > 0;
+        const bg = isFlash ? g.hitFlashCol : (isCursor ? PAL.cream : PAL.sand);
+        const border = isCursor ? PAL.turmeric : PAL.ink;
+
+        box(r.x, r.y, r.w, r.h, bg, border);
+        if (isCursor) {
+          rect(r.x - 1, r.y - 1, r.w + 2, 1, PAL.turmeric);
+          rect(r.x - 1, r.y + r.h, r.w + 2, 1, PAL.turmeric);
+        }
+        // Key badge
+        box(r.x + 2, r.y + 2, 9, 9, PAL.teakD, PAL.ink);
+        drawPixelText(String(i + 1), r.x + 4, r.y + 4, PAL.ivory, 1, "left", null);
+
+        drawGroceryIcon(item.id, r.x + Math.floor(r.w / 2), r.y + 18);
+        drawPixelText(item.name, r.x + Math.floor(r.w / 2), r.y + 32, PAL.ink, 1, "center", null);
+      }
+
+      // Floating feedback
+      for (const f of state.floats) {
+        ctx.save();
+        ctx.globalAlpha = clamp(f.life / f.maxLife * 1.4, 0, 1);
+        drawPixelText(f.text, f.x, f.y, f.color, 1, "center", PAL.ink);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // === PIXEL ART ICONS FOR DAD'S TOOLBOX (320x196) ===
+    function drawToolIcon(id, cx, cy) {
+      if (id === "wrench") {
+        // Steel spanner
+        rect(cx - 10, cy + 1, 18, 4, PAL.mist);
+        rect(cx - 10, cy + 4, 18, 1, PAL.steel);
+        box(cx - 13, cy - 2, 7, 9, PAL.mist, PAL.ink);
+        rect(cx - 13, cy + 1, 3, 3, PAL.cream);
+        box(cx + 6, cy - 1, 6, 7, PAL.mist, PAL.ink);
+        rect(cx + 9, cy + 1, 3, 3, PAL.cream);
+      } else if (id === "hammer") {
+        // Teak handle + iron head
+        box(cx - 2, cy - 5, 4, 16, PAL.teakL, PAL.ink);
+        box(cx - 10, cy - 10, 18, 7, PAL.steel, PAL.ink);
+        rect(cx - 9, cy - 9, 14, 2, PAL.mist);
+        rect(cx + 6, cy - 9, 4, 4, PAL.indigo);
+      } else if (id === "screw") {
+        // Red handle screwdriver
+        box(cx - 11, cy - 2, 10, 7, PAL.vermilion, PAL.ink);
+        rect(cx - 9, cy - 1, 6, 2, PAL.terracotta);
+        rect(cx - 1, cy, 12, 3, PAL.mist);
+        rect(cx + 10, cy - 1, 3, 5, PAL.steel);
+      } else if (id === "pliers") {
+        // Terracotta handle pliers
+        box(cx - 10, cy - 4, 10, 4, PAL.terracotta, PAL.ink);
+        box(cx - 10, cy + 2, 10, 4, PAL.terracotta, PAL.ink);
+        box(cx - 1, cy - 3, 6, 8, PAL.steel, PAL.ink);
+        box(cx + 4, cy - 5, 8, 4, PAL.mist, PAL.ink);
+        box(cx + 4, cy + 2, 8, 4, PAL.mist, PAL.ink);
+      } else if (id === "tape") {
+        // Black/indigo electrical tape roll
+        box(cx - 8, cy - 7, 16, 15, PAL.indigo, PAL.ink);
+        rect(cx - 6, cy - 5, 12, 11, PAL.espresso);
+        box(cx - 4, cy - 3, 8, 7, PAL.cream, PAL.ink);
+        rect(cx + 5, cy - 5, 6, 3, PAL.indigo);
+      } else if (id === "torch") {
+        // Yellow/steel flashlight
+        box(cx - 11, cy - 2, 14, 7, PAL.turmeric, PAL.ink);
+        rect(cx - 9, cy - 1, 10, 2, PAL.ivory);
+        box(cx + 2, cy - 5, 7, 13, PAL.steel, PAL.ink);
+        rect(cx + 9, cy - 4, 3, 11, PAL.ivory);
+      }
+    }
+
+    // === MINI-GAME 2 RENDERER: DAD'S TOOL HANDING (320x196) ===
+    function renderToolsGame() {
+      const t = state.tools;
+      const sx = state.midShake > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
+      const sy = state.midShake > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      // Sunlit courtyard / workshop wall
+      rect(0, 0, W, 94, PAL.plaster);
+      for (let x = 0; x < W; x += 24) {
+        rect(x, 0, 1, 94, PAL.cream);
+      }
+      rect(0, 88, W, 6, PAL.teakM);
+      // Workbench wooden base behind toolbox tray
+      rect(0, 94, W, 102, PAL.teakD);
+      rect(0, 94, W, 3, PAL.teakL);
+
+      // Wobbling ceiling fan Dad is fixing!
+      const wobble = Math.sin(state.animT * 10) * 2;
+      rect(52, 0, 4, 22, PAL.espresso);
+      rect(24 + wobble, 20, 60, 4, PAL.teakM);
+      box(46 + wobble, 17, 16, 10, PAL.ochre, PAL.ink);
+
+      // Dad standing & holding out his hand
+      shadowEllipse(54, 86, 9, 3, 0.3);
+      const dadBob = Math.sin(state.animT * 8) > 0 ? 0 : 1;
+      ctx.drawImage(buildCharacterSprite("dad", "right", Math.floor(state.animT * 4) % 4, "walk"), 44, 58 + dadBob);
+      // Big Dad speech bubble showing requested tool!
+      box(88, 12, 160, 44, PAL.ivory, PAL.vermilion);
+      rect(82, 34, 6, 4, PAL.vermilion);
+      drawPixelText(`VEDANT! ${t.round + 1}/${t.totalRounds}`, 168, 17, PAL.teakM, 1, "center", null);
+      drawPixelText(t.currentCue, 168, 30, PAL.vermilion, 2, "center", PAL.ink);
+
+      // Dad Patience Hearts (top right)
+      box(256, 12, 54, 44, PAL.ink, PAL.turmeric);
+      drawPixelText("PATIENCE", 283, 18, PAL.cream, 1, "center", null);
+      for (let h = 0; h < t.maxHearts; h++) {
+        const hx = 263 + h * 15;
+        const alive = h < t.hearts;
+        box(hx, 32, 10, 10, alive ? PAL.vermilion : PAL.espresso, PAL.cream);
+        if (alive) rect(hx + 2, 34, 3, 2, PAL.terracotta);
+      }
+
+      // Shrinking patience bar for current request
+      rect(88, 62, 222, 9, PAL.ink);
+      const pFrac = clamp(t.patience / t.maxPatience, 0, 1);
+      rect(89, 63, Math.round(220 * pFrac), 7, pFrac < 0.32 ? PAL.vermilion : pFrac < 0.62 ? PAL.marigold : PAL.sage);
+
+      if (t.shuffleFlash > 0) {
+        drawPixelText("TOOLBOX SHUFFLED!", 199, 77, PAL.turmeric, 1, "center", PAL.ink);
+      } else {
+        drawPixelText("TAP TOOL / 1-6 / ARROWS+SPACE", 199, 77, PAL.teakD, 1, "center", null);
+      }
+
+      // 3x2 Wooden Toolbox Tray
+      for (let i = 0; i < 6; i++) {
+        const r = toolSlotRect(i);
+        const item = t.slots[i];
+        const isCursor = i === t.cursor;
+        const isFlash = i === t.hitFlash && t.hitFlashT > 0;
+        const bg = isFlash ? t.hitFlashCol : (isCursor ? PAL.ivory : PAL.cream);
+        const border = isCursor ? PAL.turmeric : PAL.ink;
+
+        box(r.x, r.y, r.w, r.h, bg, border);
+        if (isCursor) {
+          rect(r.x - 1, r.y - 1, r.w + 2, 1, PAL.turmeric);
+          rect(r.x - 1, r.y + r.h, r.w + 2, 1, PAL.turmeric);
+        }
+        box(r.x + 2, r.y + 2, 9, 9, PAL.teakD, PAL.ink);
+        drawPixelText(String(i + 1), r.x + 4, r.y + 4, PAL.ivory, 1, "left", null);
+
+        drawToolIcon(item.id, r.x + Math.floor(r.w / 2), r.y + 15);
+        drawPixelText(item.name, r.x + Math.floor(r.w / 2), r.y + 28, PAL.ink, 1, "center", null);
+      }
+
+      for (const f of state.floats) {
+        ctx.save();
+        ctx.globalAlpha = clamp(f.life / f.maxLife * 1.4, 0, 1);
+        drawPixelText(f.text, f.x, f.y, f.color, 1, "center", PAL.ink);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 13. MAIN LOOP
+    // =========================================================================
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      update(dt);
+
+      ctx.imageSmoothingEnabled = false;
+      if (state.mode === "exam") renderExamHall();
+      else if (state.mode === "transition") renderTransition();
+      else if (state.mode === "bhatkofyi") renderBhatkofyi();
+      else if (state.mode === "mid_grocery" || (state.mode === "mid_intro" && state.midIntro === "grocery") || (state.mode === "mid_result" && state.midResult && state.midResult.kind === "grocery")) renderGroceryGame();
+      else if (state.mode === "mid_tools" || (state.mode === "mid_intro" && state.midIntro === "tools") || (state.mode === "mid_result" && state.midResult && state.midResult.kind === "tools")) renderToolsGame();
+      else if (state.mode === "end") renderExamHall();
+      else renderHome();
+
+      requestAnimationFrame(loop);
+    }
+
+    updateHUD();
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
